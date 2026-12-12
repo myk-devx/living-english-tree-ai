@@ -106,7 +106,7 @@ export default {
       }
 
       try {
-        // Cache repeated entries by a one-way hash.
+        // Cache repeated entries using a one-way hash.
         const aiCache = globalThis.caches?.default;
         let cacheKey = null;
 
@@ -159,11 +159,8 @@ export default {
           }
         ];
 
-        // Record when the AI call starts.
         console.log("AI_CHECK_STARTED");
 
-        // Bound the wait time. This does not cancel a remote
-        // operation that ignores cancellation.
         const controller = new AbortController();
         const timeoutId = setTimeout(
           () => controller.abort(),
@@ -188,28 +185,47 @@ export default {
           clearTimeout(timeoutId);
         }
 
-        console.log("AI_CHECK_RETURNED", {
-          hasResponse: typeof result?.response === "string",
-          resultKeys: result && typeof result === "object"
-            ? Object.keys(result)
-            : []
-        });
+        // Support multiple AI response formats.
+        const choice = result?.choices?.[0];
 
-        // Support the common Workers AI text-generation
-        // response shape and log unexpected shapes safely.
         const raw =
           typeof result?.response === "string"
             ? result.response
             : typeof result?.result?.response === "string"
               ? result.result.response
-              : "";
+              : typeof choice?.message?.content === "string"
+                ? choice.message.content
+                : typeof choice?.text === "string"
+                  ? choice.text
+                  : "";
 
-        if (!raw) {
+        console.log("AI_CHECK_RETURNED", {
+          hasResponse: raw.length > 0,
+          resultKeys: result && typeof result === "object"
+            ? Object.keys(result)
+            : [],
+          choicesCount: Array.isArray(result?.choices)
+            ? result.choices.length
+            : null,
+          choiceKeys: choice && typeof choice === "object"
+            ? Object.keys(choice)
+            : [],
+          finishReason: choice?.finish_reason ?? null,
+          contentType: typeof choice?.message?.content,
+          textLength: raw.length
+        });
+
+        if (!raw.trim()) {
           throw new Error(
-            "AI returned no text response. Result keys: " +
-            (result && typeof result === "object"
-              ? Object.keys(result).join(", ")
-              : typeof result)
+            "AI returned no text. " +
+            "Choices: " +
+            (Array.isArray(result?.choices)
+              ? result.choices.length
+              : "not an array") +
+            "; choice keys: " +
+            (choice && typeof choice === "object"
+              ? Object.keys(choice).join(", ")
+              : "none")
           );
         }
 
@@ -217,8 +233,8 @@ export default {
 
         if (!match) {
           throw new Error(
-            "AI response did not contain JSON. Response length: " +
-            raw.length
+            "AI response did not contain JSON. " +
+            "Response length: " + raw.length
           );
         }
 
@@ -228,7 +244,9 @@ export default {
           !Number.isFinite(Number(parsed.score)) ||
           typeof parsed.accept !== "boolean"
         ) {
-          throw new Error("AI returned invalid score or accept fields");
+          throw new Error(
+            "AI returned invalid score or accept fields"
+          );
         }
 
         const score = Math.max(
@@ -268,7 +286,6 @@ export default {
 
         return json(payload);
       } catch (error) {
-        // Log the complete error object for Cloudflare debugging.
         console.error("AI_CHECK_FAILED", {
           name: error instanceof Error ? error.name : typeof error,
           message: error instanceof Error
