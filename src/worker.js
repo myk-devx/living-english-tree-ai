@@ -65,8 +65,10 @@ export default {
           } catch { /* Caching is optional; the review still succeeds without it. */ }
         }
         return json(payload);
-      } catch {
-        return json({ error: "The AI checker is temporarily unavailable. Please try again later." }, 503);
+} catch (error) {
+  console.error("AI check failed:", error instanceof Error ? error.message : String(error));
+  return json({ error: "The AI checker is temporarily unavailable. Please try again later." }, 503);
+}
       }
     }
 
