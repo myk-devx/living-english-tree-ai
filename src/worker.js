@@ -787,3 +787,8 @@ export default {
         { status: 503 }
       );
     }
+
+    
+    return env.ASSETS.fetch(request);
+  }
+};
