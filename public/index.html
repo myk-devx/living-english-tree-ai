@@ -1,81 +1,518 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e8f4df"><title>Living English Tree AI</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#163c32">
+<meta name="description" content="A curriculum-aligned Grade 9 English vocabulary learning tree.">
+<title>Living English Tree | Grade 9 School Life</title>
 <style>
-:root{--leaf:#34764a;--leaf2:#73ad68;--paper:#fffdf5;--ink:#203528}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(160deg,#edf7e8,#f9f5e8);color:var(--ink)}
-header{padding:22px 16px 10px;text-align:center}h1{margin:0;font-size:clamp(1.8rem,5vw,2.8rem);letter-spacing:-.04em}header p{margin:8px auto 0;max-width:620px;line-height:1.5}
-main{width:min(980px,100%);margin:auto;padding:12px 14px 40px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel{background:rgba(255,253,245,.94);border:1px solid #d8e5d2;border-radius:22px;padding:18px;box-shadow:0 8px 25px #254b2510}
-.tree-panel{grid-row:span 2;display:flex;flex-direction:column;align-items:center;min-height:420px}
-.tree-wrap{width:100%;max-width:390px;aspect-ratio:1;display:grid;place-items:center}
-svg{width:100%;height:100%;overflow:visible}.branch{stroke:#79583c;stroke-width:8;stroke-linecap:round;fill:none}.trunk{stroke:#79583c;stroke-width:17;stroke-linecap:round;fill:none}
-.leaf{fill:var(--leaf2);stroke:#2e7042;stroke-width:1.5;transform-origin:center;animation:pop .45s ease-out both}
-@keyframes pop{from{transform:scale(.05);opacity:.2}to{transform:scale(1);opacity:1}}
-.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pill{background:#edf5e8;border-radius:99px;padding:7px 11px;font-size:.9rem;font-weight:650}
-h2{font-size:1.15rem;margin:0 0 12px}label{display:block;font-weight:650;margin:12px 0 6px}select,textarea,input{font:inherit;width:100%;border:1px solid #cbd9c7;border-radius:12px;padding:12px;background:white;color:var(--ink)}textarea{min-height:95px;resize:vertical}
-button{border:0;border-radius:12px;background:var(--leaf);color:white;font:inherit;font-weight:750;padding:12px 15px;cursor:pointer}button:hover{filter:brightness(1.07)}button.secondary{background:#e7efe1;color:#284c31}button:disabled{opacity:.55;cursor:wait}
-.hint{font-size:.88rem;line-height:1.45;color:#526958}.result{margin-top:12px;border-radius:13px;padding:12px;background:#eef5e9;line-height:1.5;display:none}.result.show{display:block}.result.bad{background:#fff0e8}.result.good{background:#e8f6e7}.entries{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.word{background:#edf5e8;border:1px solid #d6e7d0;border-radius:99px;padding:6px 10px;font-size:.86rem}
-footer{text-align:center;padding:0 15px 25px;font-size:.85rem;color:#607161}
-@media(max-width:720px){main{grid-template-columns:1fr}.tree-panel{grid-row:auto;min-height:unset}.tree-wrap{max-width:320px}.panel{padding:16px}}
-</style></head>
+:root{color-scheme:light;--green-950:#12352c;--green-900:#194638;--green-800:#245a43;--green-700:#347653;--green-200:#d9e9d8;--green-100:#eef5ec;--paper:#fbfaf6;--ink:#1b3028;--muted:#64766d;--border:#d9e2d8;--gold:#c5a45c;--red:#9b4136;--shadow:0 10px 30px #163c3210}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f0f5ef 0,#faf9f4 420px);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+header{background:var(--green-950);color:#fff;padding:25px 18px 23px;border-bottom:4px solid var(--gold)}
+.header-inner{max-width:1120px;margin:auto;display:flex;align-items:center;gap:15px}
+.brand-mark{width:54px;height:54px;flex:none;border:1px solid #ffffff50;border-radius:15px;display:grid;place-items:center;font-size:29px;background:#ffffff0d}
+h1{font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.15;margin:0;letter-spacing:-.035em}
+header p{margin:7px 0 0;color:#d7e6dc;max-width:680px;font-size:.95rem}
+.eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:#e0c77f;font-weight:800;margin:0 0 5px}
+main{max-width:1120px;margin:22px auto 40px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:17px;align-items:start}
+.panel{background:#fffefa;border:1px solid var(--border);border-radius:18px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.tree-panel{grid-row:span 2}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+h2{font-size:1.05rem;letter-spacing:-.015em;margin:0;color:var(--green-950)}
+h3{font-size:.93rem;margin:18px 0 7px}
+.kicker{color:var(--muted);font-size:.8rem;margin:4px 0 0}
+.tree-wrap{width:min(100%,480px);margin:0 auto;aspect-ratio:1;position:relative}
+svg{display:block;width:100%;height:100%;overflow:visible}
+.trunk{fill:none;stroke:#806044;stroke-linecap:round;stroke-width:19;transition:opacity .35s,stroke-width .35s}
+.branch{fill:none;stroke:#806044;stroke-linecap:round;stroke-width:7;transition:opacity .35s,stroke-width .35s}
+.leaf{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .2s,filter .2s;outline:none}
+.leaf:hover,.leaf:focus{filter:drop-shadow(0 0 4px #c6a452);transform:scale(1.12)}
+.leaf.selected{stroke:#9b752d!important;stroke-width:3!important;filter:drop-shadow(0 0 4px #c6a452)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.stat{border:1px solid var(--border);background:var(--green-100);border-radius:12px;padding:10px 11px}
+.stat span{display:block;color:var(--muted);font-size:.74rem}
+.stat strong{font-size:1.05rem;color:var(--green-950)}
+.hint{font-size:.84rem;color:var(--muted);margin:7px 0;line-height:1.5}
+label{display:block;font-weight:750;font-size:.84rem;margin:13px 0 6px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:white;border:1px solid #c8d6cb;border-radius:10px;padding:11px 12px;outline:none}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #b9d6bd;outline-offset:2px}
+textarea{min-height:100px;resize:vertical}
+button{font:inherit;font-weight:750;cursor:pointer;border:1px solid var(--green-800);background:var(--green-800);color:white;border-radius:10px;padding:10px 13px;transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+button.secondary{background:#f1f5ef;color:var(--green-900);border-color:#cbdcc9}
+button.ghost{background:transparent;color:var(--green-900);border-color:#cbdcc9}
+button.small{font-size:.8rem;padding:7px 10px}
+.full{width:100%;margin-top:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.result{display:none;border-radius:10px;padding:11px 12px;margin-top:10px;font-size:.87rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.result.show{display:block}.result.good{background:#e8f4e7;border:1px solid #c7dfc4}.result.bad{background:#fff0eb;border:1px solid #f0cec3}
+.entries{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.word{border:1px solid var(--border);background:#f4f7f1;border-radius:8px;padding:5px 8px;font-size:.78rem}
+.leaf-detail{border:1px solid var(--border);background:#f8faf6;border-radius:12px;padding:12px;margin-top:8px}
+.leaf-detail strong{display:block;color:var(--green-950);margin-bottom:4px}
+.progress-track{height:8px;background:#e6ece3;border-radius:20px;overflow:hidden;margin:8px 0 12px}
+.progress-bar{height:100%;background:var(--green-700);width:100%;transition:width .3s}
+.profile-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.025em;overflow-wrap:anywhere;background:#f2f5ef;border:1px dashed #b7c9b6;padding:10px;border-radius:9px;font-size:.84rem}
+.quiz-option{display:block;text-align:left;width:100%;margin:7px 0;background:white;color:var(--ink);border:1px solid var(--border);font-weight:600}
+.quiz-option.correct{background:#e8f4e7;border-color:#6ca274}.quiz-option.wrong{background:#fff0eb;border-color:#d48b7d}
+.quiz-option:disabled{opacity:1;cursor:default}
+#quizOptions{display:grid;gap:2px}
+#quizProgress{font-size:.78rem;color:var(--muted);font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin:4px 0}
+.quiz-tag{display:inline-block;background:#f5f0df;color:#695323;border-radius:6px;padding:4px 7px;font-size:.73rem;font-weight:800}
+ol{padding-left:25px;margin:8px 0 0}li{padding:3px 0}
+footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin-top:14px;padding:0 11px;gap:12px}.tree-panel{grid-row:auto}.panel{padding:15px;border-radius:15px}.tree-wrap{max-width:410px}.header-inner{align-items:flex-start}.brand-mark{width:44px;height:44px;border-radius:12px;font-size:24px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:.95rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
 <body>
-<header><h1>🌱 Living English Tree AI</h1><p>Grow your English one meaningful word at a time. AI checks how well your entry connects to Grade 9 School Life.</p></header>
+<header>
+  <div class="header-inner">
+    <div class="brand-mark" aria-hidden="true">🌿</div>
+    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>A curriculum-aligned learning space for Theme 1: School Life, culture, places and communication.</p></div>
+  </div>
+</header>
 <main>
-<section class="panel tree-panel"><h2>Your learning tree</h2><div class="tree-wrap"><svg viewBox="0 0 320 320" role="img" aria-label="A tree that grows as you add accepted English words"><ellipse cx="160" cy="287" rx="96" ry="13" fill="#d8e7cd"/><path class="trunk" d="M160 280 C154 235 165 200 160 160 C157 140 139 126 124 111 M160 202 C183 178 200 163 213 139 M160 235 C139 213 119 201 99 188"/><path class="branch" d="M160 187 C144 169 134 155 124 137 M160 168 C179 147 190 131 198 112"/><g fill="#73ad68" stroke="#34764a" stroke-width="1.5"><circle cx="115" cy="111" r="24"/><circle cx="150" cy="85" r="30"/><circle cx="190" cy="103" r="27"/><circle cx="215" cy="130" r="20"/><circle cx="100" cy="150" r="20"/><circle cx="155" cy="131" r="28"/><circle cx="190" cy="145" r="22"/></g><g id="dynamicBranches"></g><g id="leaves"></g></svg></div>
-<div class="stats"><span class="pill">🌿 Accepted: <span id="count">0</span></span><span class="pill">💚 Tree health: <span id="health">100%</span></span><span class="pill">🔥 Entries: <span id="streak">0</span></span></div><p class="hint" id="treeMessage">Your tree is ready. Add your first English word!</p><div class="entries" id="entries"></div><button class="secondary" id="reset" style="margin-top:15px">Reset my tree</button></section>
-<section class="panel"><h2>🍃 Add a word or sentence</h2><label for="unit">Learning unit</label><select id="unit"><option>Unit 1 · School Life</option></select><label for="entry">Your English</label><textarea id="entry" maxlength="180" placeholder="Try: My favourite subject is science."></textarea><p class="hint">AI checks meaning and relevance, not just exact keywords. Please don't enter personal information.</p><button id="submit" style="width:100%">Ask AI & grow 🌳</button><div id="result" class="result" aria-live="polite"></div></section>
-<section class="panel"><h2>💧 Weekly watering quiz</h2><p id="quizQuestion">Which sentence is about school life?</p><p class="hint" id="wateringStatus">Complete one quiz each week to restore tree health.</p><div style="display:grid;gap:8px" id="quizOptions"><button class="secondary" data-answer="false">I usually swim in the ocean.</button><button class="secondary" data-answer="true">Our science class starts at nine.</button><button class="secondary" data-answer="false">The mountain is very tall.</button></div><div id="quizResult" class="result" aria-live="polite"></div></section>
-<section class="panel"><h2>🏆 Community leaderboard</h2><p class="hint">Choose a nickname, then publish your best score. Use a nickname, not your real name or personal details.</p><label for="nickname">Nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7"><button id="publishScore" style="width:100%;margin-top:10px">Publish my score</button><div id="leaderboardResult" class="result" aria-live="polite"></div><h3 style="margin:18px 0 8px;font-size:1rem">Top learners</h3><ol id="leaderboardList" style="padding-left:24px;line-height:1.8"><li>Loading leaderboard…</li></ol><button id="refreshLeaderboard" class="secondary" style="width:100%">Refresh leaderboard</button></section>
-</main><footer>AI-powered learning prototype. Your tree is saved on this device; leaderboard scores are shared online. Free services have limits.</footer>
+  <section class="panel tree-panel">
+    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Select any leaf to revisit the word or sentence behind it.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
+    <div class="tree-wrap">
+      <svg id="treeSvg" viewBox="0 0 360 360" role="img" aria-label="Interactive learning tree. Select a leaf to view its vocabulary entry.">
+        <ellipse cx="180" cy="326" rx="112" ry="13" fill="#e3eadc"/>
+        <path id="trunk" class="trunk" d="M180 322 C170 276 190 236 180 194 C174 166 148 151 125 126 M180 255 C209 224 231 204 247 168 M180 218 C148 199 125 186 104 160 M180 197 C201 173 208 149 211 121"/>
+        <g id="dynamicBranches"></g><g id="leaves"></g>
+      </svg>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>Accepted entries</span><strong id="count">0</strong></div>
+      <div class="stat"><span>Tree health</span><strong id="health">100%</strong></div>
+      <div class="stat"><span>Learning streak</span><strong id="streak">0</strong></div>
+    </div>
+    <div class="progress-track" aria-label="Tree health"><div class="progress-bar" id="healthBar"></div></div>
+    <p class="hint" id="treeMessage" aria-live="polite">Your tree is ready. Add your first meaningful entry.</p>
+    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">Your saved entries appear as leaves. Tap one to inspect it.</span></div>
+    <h3>Recent entries</h3><div class="entries" id="entries"></div>
+    <button class="secondary full" id="reset">Reset this profile's progress</button>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Add a word or sentence</h2><p class="kicker">Entries are checked for genuine Theme 1 relevance.</p></div></div>
+    <label for="unit">Curriculum theme</label><select id="unit"><option value="school-life">Theme 1 · School Life</option></select>
+    <label for="entry">English entry</label><textarea id="entry" maxlength="180" placeholder="For example: I can speak Turkish and English."></textarea>
+    <p class="hint">Use vocabulary, phrases or sentences about countries, nationalities, languages, capitals, landmarks, activities and celebrations. Do not enter personal information.</p>
+    <button id="submit" class="full">Check entry & grow a leaf</button>
+    <div id="result" class="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Weekly curriculum quiz</h2><p class="kicker">A larger question bank with a fresh five-question attempt.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
+    <p id="quizProgress">Question 1 of 5</p>
+    <p id="quizQuestion">Preparing your quiz…</p>
+    <div id="quizOptions"></div>
+    <div id="quizResult" class="result" aria-live="polite"></div>
+    <div class="row" style="margin-top:10px"><button id="quizNext" class="full" disabled>Next question</button><button id="quizRetry" class="secondary full" hidden>Try another set</button></div>
+    <p class="hint" id="wateringStatus">Answer at least four questions correctly to restore tree health once this week.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Your cross-device profile</h2><p class="kicker">No account or password required. Your Profile ID is your private key.</p></div></div>
+    <p class="hint">This device receives its own profile automatically. Enter your Profile ID on another device to restore and continue the same tree.</p>
+    <label for="nickname">Display nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
+    <label>Your Profile ID</label><div class="profile-id" id="profileId" aria-live="polite">Creating profile…</div>
+    <div class="row" style="margin-top:8px"><button id="copyProfile" class="secondary" style="flex:1">Copy ID</button><button id="newProfile" class="ghost small">New profile</button></div>
+    <label for="importProfileId">Restore a profile on this device</label><input id="importProfileId" autocomplete="off" spellcheck="false" placeholder="Paste a Profile ID">
+    <button id="importProfile" class="full">Load profile from ID</button>
+    <div id="profileResult" class="result" aria-live="polite"></div>
+    <p class="hint">Keep the ID private: anyone who knows it can access and update that profile. A nickname is public on the leaderboard; the Profile ID is not.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><div><h2>Community leaderboard</h2><p class="kicker">Shared scores refresh automatically.</p></div><button class="secondary small" id="refreshLeaderboard">Refresh</button></div>
+    <p class="hint">Each profile has its own score. Use a nickname, not your real name or personal details.</p>
+    <ol id="leaderboardList"><li>Loading scores…</li></ol>
+    <div id="leaderboardResult" class="result" aria-live="polite"></div>
+  </section>
+</main>
+<footer>Learning prototype · MEB Türkiye Yüzyılı Maarif Modeli · Grade 9 B1.1 Theme 1 · Progress is linked to your private Profile ID.</footer>
+
 <script>
-const $=id=>document.getElementById(id), KEY='livingEnglishTreeAIv2';
-// Use a calendar-week key (Monday in local time), not a millisecond bucket.
-const weekKey=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const weeksBetween=(older,newer)=>{const parse=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.max(0,Math.floor((parse(newer)-parse(older))/604800000))};
-const weekHash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-let state={accepted:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{}};
-try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');state={...state,...old}}catch{}
-if(!Array.isArray(state.accepted))state.accepted=[];
-if(!state.reviews||typeof state.reviews!=='object'||Array.isArray(state.reviews))state.reviews={};
-for(const k of Object.keys(state.reviews).slice(0,Math.max(0,Object.keys(state.reviews).length-50)))delete state.reviews[k];
-state.accepted=state.accepted.filter(x=>typeof x==='string').slice(0,1000);
-state.health=Number.isFinite(Number(state.health))?Math.max(0,Math.min(100,Number(state.health))):100;
-// A fresh week-key version avoids carrying over incompatible dates from older prototypes.
-if(typeof state.lastWateredWeek!=='string'||(state.lastWateredWeek!==''&&!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(state.lastWateredWeek)))state.lastWateredWeek='';
-if(typeof state.lastDecayWeek!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(state.lastDecayWeek))state.lastDecayWeek=weekKey();
-function applyWeeklyDecay(){const now=weekKey(),weeks=weeksBetween(state.lastDecayWeek,now);if(weeks){state.health=Math.max(0,state.health-15*weeks);state.lastDecayWeek=now}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
-const spots=[[75,80],[230,85],[83,119],[235,150],[133,58],[185,65],[126,105],[206,115],[102,170],[177,145],[145,154],[217,177],[114,92],[196,87],[155,105],[79,140],[220,112],[169,57]];
-function render(){
- $('count').textContent=state.accepted.length;$('health').textContent=Math.round(state.health)+'%';$('streak').textContent=state.accepted.length;
- document.querySelectorAll('.branch,.trunk').forEach(el=>{el.style.opacity=String(Math.max(.2,state.health/100));el.style.strokeWidth=el.classList.contains('trunk')?'17':String(Math.max(2,8*state.health/100))});
- document.querySelectorAll('svg circle').forEach(el=>el.style.opacity=String(Math.max(.12,state.health/100)));
- $('treeMessage').textContent=state.health===0?'Your tree needs water. Complete this week’s quiz to help it recover.':state.accepted.length===0?'Your tree is ready. Add your first useful English word!':state.accepted.length<5?'A healthy little sapling. Keep learning!':state.accepted.length<12?'Your tree is branching out!':'Look at that canopy! Your English tree is flourishing.';
- $('entries').replaceChildren();state.accepted.slice(-18).forEach(x=>{let el=document.createElement('span');el.className='word';el.textContent=x;$('entries').appendChild(el)});
- const bg=$('dynamicBranches');bg.replaceChildren();const g=$('leaves');g.replaceChildren();
- state.accepted.slice(0,spots.length).forEach((x,i)=>{const [cx,cy]=spots[i];const baseX=160+(i%3-1)*8,baseY=225-(i%4)*12;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${baseX} ${baseY} Q ${(baseX+cx)/2+((i%2)?8:-8)} ${(baseY+cy)/2} ${cx} ${cy}`);path.setAttribute('class','branch');path.style.strokeWidth=String(Math.max(1.5,5*state.health/100));path.style.opacity=String(Math.max(.15,state.health/100));bg.appendChild(path);
- const leaf=document.createElementNS('http://www.w3.org/2000/svg','ellipse');leaf.setAttribute('cx',cx);leaf.setAttribute('cy',cy);leaf.setAttribute('rx',12);leaf.setAttribute('ry',7);leaf.setAttribute('transform',`rotate(${i%2?35:-35} ${cx} ${cy})`);leaf.setAttribute('class','leaf');leaf.style.opacity=String(Math.max(.12,state.health/100));leaf.style.transform=`scale(${Math.max(.45,state.health/100)})`;g.appendChild(leaf)});save()
+'use strict';
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'livingEnglishTreeProfileV3';
+const LEGACY_KEY = 'livingEnglishTreeAIv2';
+const WEEK_MS = 604800000;
+const weekKey = () => {
+  const d = new Date(); d.setHours(0,0,0,0);
+  d.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const weeksBetween = (older,newer) => {
+  const parse = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y,m-1,d); };
+  return Math.max(0, Math.floor((parse(newer)-parse(older))/WEEK_MS));
+};
+function makeProfileId(){
+  if (crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = new Uint8Array(16); crypto.getRandomValues(bytes);
+  return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function makeNickname(){ return 'Tree' + Math.random().toString(36).slice(2,8).toUpperCase(); }
+function emptyState(){ return {accepted:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
+let profileId = '';
+let nickname = '';
+let state = emptyState();
+let syncTimer = null;
+let isSyncing = false;
+let pendingSync = false;
+
+function sanitizeState(value){
+  const clean = emptyState();
+  if (!value || typeof value !== 'object') return clean;
+  clean.accepted = Array.isArray(value.accepted) ? value.accepted.filter(x=>typeof x==='string' && x.length<=180).slice(0,1000) : [];
+  clean.health = Number.isFinite(Number(value.health)) ? Math.max(0,Math.min(100,Number(value.health))) : 100;
+  clean.lastWateredWeek = typeof value.lastWateredWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastWateredWeek) ? value.lastWateredWeek : '';
+  clean.lastDecayWeek = typeof value.lastDecayWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDecayWeek) ? value.lastDecayWeek : weekKey();
+  clean.reviews = value.reviews && typeof value.reviews==='object' && !Array.isArray(value.reviews) ? value.reviews : {};
+  for (const k of Object.keys(clean.reviews).slice(0,Math.max(0,Object.keys(clean.reviews).length-50))) delete clean.reviews[k];
+  if (value.quiz && typeof value.quiz==='object') {
+    clean.quiz = {...clean.quiz,...value.quiz};
+    if (!Array.isArray(clean.quiz.questions)) clean.quiz.questions=[];
+    clean.quiz.questions=clean.quiz.questions.slice(0,5);
+    clean.quiz.index=Math.max(0,Math.min(4,Number(clean.quiz.index)||0));
+    clean.quiz.correct=Math.max(0,Math.min(5,Number(clean.quiz.correct)||0));
+  }
+  return clean;
+}
+function saveLocal(){
+  try { localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state})); } catch {}
+}
+function applyWeeklyDecay(){
+  const now=weekKey(), weeks=weeksBetween(state.lastDecayWeek,now);
+  if(weeks>0){state.health=Math.max(0,state.health-12*weeks);state.lastDecayWeek=now;}
+}
+async function apiProfile(method='GET'){
+  if(method==='GET'){
+    const res=await fetch('/api/profile?id='+encodeURIComponent(profileId),{cache:'no-store'});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||'Could not load this profile.');
+    return data.profile;
+  }
+  const res=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({id:profileId,nickname,state})});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.error||'Could not save this profile.');
+  return data.profile;
+}
+function scheduleSync(){
+  saveLocal();
+  if(!profileId) return;
+  pendingSync=true;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(syncProfile,650);
+}
+async function syncProfile(){
+  if(isSyncing){pendingSync=true;return;}
+  if(!profileId)return;
+  isSyncing=true;pendingSync=false;
+  try{
+    await apiProfile('POST');
+    $('profileResult').className='result show good';
+    $('profileResult').textContent='Profile synced. Your latest progress is saved online.';
+  }catch(e){
+    $('profileResult').className='result show bad';
+    $('profileResult').textContent='Progress is saved on this device. Online sync failed: '+e.message;
+  }finally{
+    isSyncing=false;
+    if(pendingSync) syncTimer=setTimeout(syncProfile,500);
+  }
+}
+function setProfileLabel(){ $('profileId').textContent=profileId || 'Profile ID unavailable'; $('nickname').value=nickname; }
+function setMessage(text,kind='good'){const el=$('profileResult');el.className='result show '+kind;el.textContent=text;}
+async function createNewProfile(){
+  profileId=makeProfileId();nickname=makeNickname();state=emptyState();
+  setProfileLabel();renderTree();setupQuiz(true);saveLocal();
+  try{await apiProfile('POST');setMessage('New profile created and saved online. Keep your Profile ID private.');}
+  catch(e){setMessage('Profile created on this device, but online sync failed: '+e.message,'bad');}
+  loadLeaderboard();
+}
+async function loadProfile(id){
+  const normalized=String(id||'').trim();
+  if(!/^[a-f0-9-]{32,36}$/i.test(normalized)) throw new Error('That does not look like a valid Profile ID.');
+  const oldId=profileId;
+  profileId=normalized;
+  try{
+    const remote=await apiProfile('GET');
+    nickname=typeof remote.nickname==='string' && remote.nickname ? remote.nickname : makeNickname();
+    state=sanitizeState(remote.state);
+    applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(false);saveLocal();loadLeaderboard();
+    setMessage('Profile loaded. This device is now connected to that Profile ID.');
+  }catch(e){profileId=oldId;throw e;}
+}
+async function initializeProfile(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+    if(saved && typeof saved.profileId==='string' && /^[a-f0-9-]{32,36}$/i.test(saved.profileId)){
+      profileId=saved.profileId;
+      nickname=typeof saved.nickname==='string' && saved.nickname ? saved.nickname : makeNickname();
+      state=sanitizeState(saved.state);
+      applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(false);
+      try{
+        const remote=await apiProfile('GET');
+        // Prefer server copy on reload so another device's latest progress appears.
+        nickname=remote.nickname||nickname;state=sanitizeState(remote.state);applyWeeklyDecay();
+        setProfileLabel();renderTree();setupQuiz(false);saveLocal();
+      }catch{ await apiProfile('POST').catch(()=>{}); }
+      return;
+    }
+    // One-time migration from the previous local-only prototype.
+    const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
+    profileId=makeProfileId();nickname=makeNickname();
+    if(legacy && typeof legacy==='object') state=sanitizeState(legacy);
+    applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(true);saveLocal();
+    await apiProfile('POST').catch(()=>{});
+  }catch{
+    profileId=makeProfileId();nickname=makeNickname();state=emptyState();
+    setProfileLabel();renderTree();setupQuiz(true);saveLocal();
+    await apiProfile('POST').catch(()=>{});
+  }
+}
+$('nickname').addEventListener('change',()=>{
+  const value=$('nickname').value.trim();
+  if(!/^[a-zA-Z0-9 _-]{2,20}$/.test(value)){
+    setMessage('Use 2–20 letters, numbers, spaces, underscores or hyphens. Do not use your real name.','bad');
+    $('nickname').value=nickname;return;
+  }
+  nickname=value;scheduleSync();loadLeaderboard();
+});
+$('copyProfile').onclick=async()=>{
+  try{await navigator.clipboard.writeText(profileId);setMessage('Profile ID copied. Keep it private.');}
+  catch{setMessage('Copy is unavailable. Select and copy the Profile ID shown above.','bad');}
+};
+$('newProfile').onclick=async()=>{
+  if(!confirm('Create a separate profile on this device? Your current profile will remain online and can be restored with its ID.'))return;
+  await createNewProfile();
+};
+$('importProfile').onclick=async()=>{
+  const id=$('importProfileId').value.trim();
+  $('importProfile').disabled=true;
+  try{await loadProfile(id);$('importProfileId').value='';}
+  catch(e){setMessage(e.message,'bad');}
+  finally{$('importProfile').disabled=false;}
+};
+
+const spots = Array.from({length:100},(_,i)=>{
+  const angle=(i*137.508)*Math.PI/180;
+  const radius=28+Math.sqrt(i)*17;
+  return [Math.max(45,Math.min(315,180+Math.cos(angle)*radius)),Math.max(42,Math.min(286,205+Math.sin(angle)*radius*.76))];
+});
+const NS='http://www.w3.org/2000/svg';
+function svgEl(tag,attrs={}){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;}
+function renderTree(){
+  $('count').textContent=state.accepted.length;
+  $('health').textContent=Math.round(state.health)+'%';
+  $('streak').textContent=state.accepted.length;
+  $('healthBar').style.width=state.health+'%';
+  $('healthBar').style.background=state.health<30?'#a84e42':state.health<60?'#b48a38':'var(--green-700)';
+  $('trunk').style.opacity=String(.28+.72*state.health/100);
+  $('trunk').style.strokeWidth=String(8+11*state.health/100);
+  $('treeMessage').textContent=state.health===0?'Your tree is dormant. Complete this week’s quiz to help it recover.':state.accepted.length===0?'Your tree is ready. Add your first meaningful English entry!':state.health<35?'Your tree is weakening. Keep learning and complete the weekly quiz.':state.accepted.length<5?'Your sapling is taking root. Keep going!':state.accepted.length<15?'Your branches are spreading as your vocabulary grows.':'A flourishing canopy of English learning!';
+  const bg=$('dynamicBranches'),leaves=$('leaves');bg.replaceChildren();leaves.replaceChildren();
+  const visibleStart=Math.max(0,state.accepted.length-spots.length);
+  state.accepted.slice(visibleStart).forEach((word,j)=>{
+    const i=visibleStart+j;
+    const [x,y]=spots[j], side=i%2?1:-1;
+    const baseX=180+Math.sin(i*1.7)*Math.min(65,12+i*1.1);
+    const baseY=308-(i%7)*9;
+    const opacity=Math.max(.1,state.health/100);
+    const width=Math.max(.8,5.6*state.health/100);
+    const path=svgEl('path',{d:`M ${baseX} ${baseY} Q ${(baseX+x)/2+side*8} ${(baseY+y)/2} ${x} ${y}`,class:'branch'});
+    path.style.strokeWidth=width;path.style.opacity=opacity;
+    bg.appendChild(path);
+    const group=svgEl('g',{id:`leaf-index-${i}`,class:'leaf','tabindex':'0',role:'button','aria-label':'View entry: '+word,'data-index':i});
+    const rx=Math.max(4,10*state.health/100),ry=Math.max(3,6.5*state.health/100);
+    const ellipse=svgEl('ellipse',{cx:x,cy:y,rx,ry,transform:`rotate(${i%2?32:-32} ${x} ${y})`,fill:i%4===0?'#a9c978':i%4===1?'#77ad72':i%4===2?'#5e9b65':'#8dbb7d',stroke:'#2e7042','stroke-width':1.2});
+    ellipse.style.opacity=String(opacity);
+    const vein=svgEl('path',{d:`M ${x-5} ${y+2} L ${x+5} ${y-2}`,stroke:'#367148','stroke-width':.8,fill:'none','pointer-events':'none'});
+    group.append(ellipse,vein);
+    group.addEventListener('click',()=>showLeaf(i,group));
+    group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showLeaf(i,group);}});
+    leaves.appendChild(group);
+  });
+  $('entries').replaceChildren();
+  state.accepted.slice(-12).forEach((word,j)=>{
+    const idx=state.accepted.length-Math.min(12,state.accepted.length)+j;
+    const b=document.createElement('button');b.className='word';b.textContent=word;b.type='button';
+    b.style.color='var(--green-900)';b.onclick=()=>{const leaf=$(`leaf-index-${idx}`);showLeaf(idx,leaf);};$('entries').appendChild(b);
+  });
+  scheduleSync();
+}
+function showLeaf(index,group){
+  document.querySelectorAll('.leaf.selected').forEach(el=>el.classList.remove('selected'));
+  if(group)group.classList.add('selected');
+  const word=state.accepted[index];
+  const cached=state.reviews[word.toLocaleLowerCase('en-US')];
+  const detail=$('leafDetail');detail.replaceChildren();
+  const strong=document.createElement('strong');strong.textContent=`Leaf ${index+1}`;
+  const text=document.createElement('div');text.textContent=word;
+  const hint=document.createElement('p');hint.className='hint';hint.textContent=cached?`${cached.accept?'Accepted':'Not accepted'} · ${cached.score}% relevance · ${cached.explanation||''}`:'Saved entry. Its original review may not be available on this device.';
+  detail.append(strong,text,hint);
 }
 const quizBank=[
- {q:'Which sentence is about school life?',o:[['I usually swim in the ocean.','false'],['Our science class starts at nine.','true'],['The mountain is very tall.','false']]},
- {q:'Which item would you probably use in a classroom?',o:[['A timetable','true'],['A fishing net','false'],['A beach umbrella','false']]},
- {q:'Which activity is most likely a school club?',o:[['Practising with the school chess team','true'],['Climbing a mountain on holiday','false'],['Buying groceries','false']]},
- {q:'Which sentence describes a school routine?',o:[['I have English on Mondays.','true'],['The river is deep.','false'],['My suitcase is heavy.','false']]}
+{q:'What is the capital of Türkiye?',o:['Ankara','İstanbul','İzmir','Antalya'],a:0,why:'Ankara is the capital city of Türkiye.'},
+{q:'Which nationality describes a person from Japan?',o:['Japanese','Japanish','Japanian','Japan'],a:0,why:'Japanese is the nationality adjective and demonym.'},
+{q:'Which sentence correctly asks about ability?',o:['What languages can you speak?','What languages you can speak?','What languages do you can speak?','What languages are you can speak?'],a:0,why:'Use can + subject + base verb in this question.'},
+{q:'Complete: “They ___ from Canada.”',o:['are','is','am','be'],a:0,why:'They takes the verb form are.'},
+{q:'Which language is mainly spoken in Brazil?',o:['Portuguese','Spanish','French','Italian'],a:0,why:'Portuguese is the main language of Brazil.'},
+{q:'Which place is a famous landmark in İstanbul?',o:['Dolmabahçe Palace','Mount Fuji','Colosseum of Rome','Taj Mahal'],a:0,why:'Dolmabahçe Palace is a landmark in İstanbul.'},
+{q:'Complete: “I ___ speak Turkish and English.”',o:['can','am','is','does'],a:0,why:'Can expresses ability and is followed by a base verb.'},
+{q:'Which date is Republic Day in Türkiye?',o:['29 October','23 April','19 May','30 August'],a:0,why:'Republic Day is celebrated on 29 October.'},
+{q:'Which nationality is associated with Germany?',o:['German','Germanyan','Germish','Germanian'],a:0,why:'German is the standard nationality adjective.'},
+{q:'Complete: “Where ___ you from?”',o:['are','is','am','be'],a:0,why:'The correct question is “Where are you from?”'},
+{q:'Which activity means visiting interesting places as a tourist?',o:['Sightseeing','Timetabling','Homework','Gardening'],a:0,why:'Sightseeing means visiting notable places.'},
+{q:'Which is the capital of France?',o:['Paris','Lyon','Marseille','Nice'],a:0,why:'Paris is the capital city of France.'},
+{q:'Choose the correct sentence.',o:['She can speak Korean.','She can speaks Korean.','She cans speak Korean.','She is can speak Korean.'],a:0,why:'Can is followed by the base form speak.'},
+{q:'Which celebration is on 23 April in Türkiye?',o:["National Sovereignty and Children's Day",'Victory Day','Republic Day','Democracy and National Unity Day'],a:0,why:'23 April is National Sovereignty and Children’s Day.'},
+{q:'Which adjective describes someone from Italy?',o:['Italian','Italyan','Italish','Italyish'],a:0,why:'Italian is the correct nationality adjective.'},
+{q:'What is the capital of the United Kingdom?',o:['London','Manchester','Edinburgh','Cardiff'],a:0,why:'London is the capital of the United Kingdom.'},
+{q:'Which sentence introduces a person’s country of origin?',o:["I'm from Türkiye.",'I can sightseeing.','The capital are Ankara.','I from Turkish.'],a:0,why:'“I’m from…” tells where someone comes from.'},
+{q:'Which place is a famous tourist attraction in India?',o:['Taj Mahal','Galata Bridge','Eiffel Tower','Sydney Opera House'],a:0,why:'The Taj Mahal is a landmark in India.'},
+{q:'Complete: “He ___ Turkish.”',o:['is','are','am','be'],a:0,why:'He takes the verb form is.'},
+{q:'Which word means a country’s main city of government?',o:['Capital','Nationality','Journey','Language'],a:0,why:'A capital is the seat of a country’s government.'},
+{q:'Which language is widely spoken in Mexico?',o:['Spanish','Japanese','Hindi','Norwegian'],a:0,why:'Spanish is the main language spoken in Mexico.'},
+{q:'Which sentence is grammatically correct?',o:['Can they speak English?','Do they can speak English?','Can they speaks English?','Are they can speak English?'],a:0,why:'Questions with can begin with can + subject.'},
+{q:'Which day is Victory Day in Türkiye?',o:['30 August','29 October','23 April','19 May'],a:0,why:'Victory Day is observed on 30 August.'},
+{q:'What is the nationality adjective for Canada?',o:['Canadian','Canadish','Canadan','Canadese'],a:0,why:'Canadian describes a person or thing from Canada.'},
+{q:'Which sentence correctly describes a place?',o:['The tower is famous for its view.','The tower are famous for its view.','The tower can famous for its view.','The tower famous is for its view.'],a:0,why:'A singular subject takes “is” in this sentence.'},
+{q:'Which city is the capital of Australia?',o:['Canberra','Sydney','Melbourne','Perth'],a:0,why:'Canberra is Australia’s capital, not Sydney.'},
+{q:'Which phrase is a natural way to ask about nationality?',o:['What is your nationality?','What nationality you are?','How nationality are you?','Where nationality you from?'],a:0,why:'“What is your nationality?” is the standard question.'},
+{q:'Which sentence uses “can” correctly?',o:['We can visit the museum.','We can visits the museum.','We can visiting the museum.','We are can visit the museum.'],a:0,why:'Can is followed by the base verb visit.'},
+{q:'Which place is a famous landmark in Paris?',o:['Eiffel Tower','Sultanahmet Square','Mount Fuji','Great Wall of China'],a:0,why:'The Eiffel Tower is a landmark in Paris.'},
+{q:'Which date is Commemoration of Atatürk, Youth and Sports Day?',o:['19 May','30 August','29 October','23 April'],a:0,why:'The day is commemorated on 19 May.'},
+{q:'Complete: “We ___ students.”',o:['are','is','am','be'],a:0,why:'We takes the verb form are.'},
+{q:'What does “native language” mean?',o:['A language learned from early childhood','A country’s capital city','A famous historical building','A tourist activity'],a:0,why:'A native language is learned naturally from early childhood.'},
+{q:'Which nationality describes a person from Spain?',o:['Spanish','Spainish','Spanian','Spanic'],a:0,why:'Spanish is the standard nationality adjective.'},
+{q:'Which activity fits a visit to the Bosphorus?',o:['Taking a boat trip','Climbing Mount Everest','Visiting the Taj Mahal','Skiing in the desert'],a:0,why:'Boat trips are a common activity on the Bosphorus.'},
+{q:'Complete: “Where is she from?” “___ from South Africa.”',o:["She's",'She are','She am','She be'],a:0,why:'“She’s” means “she is” and fits the reply.'},
+{q:'Which is a correct ability statement?',o:['I can speak Japanese.','I can to speak Japanese.','I can speaking Japanese.','I am can speak Japanese.'],a:0,why:'Use can + base verb without “to”.'},
+{q:'Which country is associated with the nationality “Norwegian”?',o:['Norway','Poland','Hungary','Thailand'],a:0,why:'Norwegian refers to Norway.'},
+{q:'Which question asks for a place’s capital?',o:['What is the capital of Italy?','What nationality is Italy?','What language can Italy speak?','Where can Italy is?'],a:0,why:'“What is the capital of…” asks for a capital city.'},
+{q:'Which place is a famous tourist attraction in China?',o:['The Great Wall','The Colosseum','The Louvre','The Acropolis'],a:0,why:'The Great Wall is a famous landmark in China.'},
+{q:'Which sentence correctly describes ability?',o:['They can speak English fluently.','They can speaks English fluently.','They are can speak English fluently.','They can to speak English fluently.'],a:0,why:'Can takes the base verb speak.'}
 ];
-function setupWeeklyQuiz(){const q=quizBank[weekHash(weekKey())%quizBank.length];$('quizQuestion').textContent=q.q;$('quizOptions').replaceChildren();q.o.forEach(([label,answer])=>{const b=document.createElement('button');b.className='secondary';b.dataset.answer=answer;b.textContent=label;$('quizOptions').appendChild(b)});const done=state.lastWateredWeek===weekKey();$('wateringStatus').textContent=done?'You have watered your tree this week. Come back next week for another quiz.':'Complete this week’s quiz correctly to restore your tree health.';if(done){$('quizResult').className='result show good';$('quizResult').textContent='Your tree has already been watered this week 💧'}}
-$('submit').onclick=async()=>{let value=$('entry').value.trim(),b=$('submit'),r=$('result');if(!value){r.className='result show bad';r.textContent='Write a word or sentence first.';return}if(value.length>180){r.className='result show bad';r.textContent='Please keep each entry to 180 characters or fewer.';return}if(state.accepted.some(x=>x.toLowerCase()===value.toLowerCase())){r.className='result show bad';r.textContent='You already added that entry. Try something new!';return}
-b.disabled=true;b.textContent='AI is thinking…';r.className='result show';r.textContent='Checking meaning and School Life relevance…';
-try{const cacheKey=value.toLowerCase();let data=state.reviews[cacheKey];if(!data){let res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:value})});data=await res.json();if(!res.ok)throw Error(data.error||'AI service temporarily unavailable.');state.reviews[cacheKey]={score:data.score,accept:data.accept,explanation:data.explanation};const keys=Object.keys(state.reviews);while(keys.length>50)delete state.reviews[keys.shift()];save()}
-r.className='result show '+(data.accept?'good':'bad');r.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'School-life relevance checked.'}`;
-if(data.accept){state.accepted.push(value);state.health=Math.min(100,state.health+2);$('entry').value='';render()}
-}catch(e){r.className='result show bad';r.textContent='The AI service could not check this entry right now. '+e.message+' Please try again later.'}
-finally{b.disabled=false;b.textContent='Ask AI & grow 🌳'}};
-$('quizOptions').onclick=e=>{let b=e.target.closest('button');if(!b)return;let r=$('quizResult');if(state.lastWateredWeek===weekKey()){r.className='result show';r.textContent='Your tree is already watered for this week. New watering unlocks next week.';return}r.className='result show '+(b.dataset.answer==='true'?'good':'bad');if(b.dataset.answer==='true'){state.health=Math.min(100,state.health+25);state.lastWateredWeek=weekKey();state.lastDecayWeek=weekKey();r.textContent='Correct! Your tree is watered for this week 💧';render();setupWeeklyQuiz()}else r.textContent='Not quite. Try again and look for something connected to school.'};
-async function loadLeaderboard(){const list=$('leaderboardList');list.replaceChildren();try{const res=await fetch('/api/leaderboard');const data=await res.json();if(!res.ok)throw Error(data.error||'Leaderboard unavailable');if(!data.entries.length){const li=document.createElement('li');li.textContent='No scores yet. Be the first!';list.appendChild(li);return}data.entries.forEach((entry,i)=>{const li=document.createElement('li');li.textContent=`${entry.nickname} · ${entry.score} leaves`;list.appendChild(li)})}catch(e){const li=document.createElement('li');li.textContent='Leaderboard is not connected yet. Try again later.';list.appendChild(li)}}
-$('publishScore').onclick=async()=>{const nickname=$('nickname').value.trim(),r=$('leaderboardResult');if(!/^[a-zA-Z0-9 _-]{2,20}$/.test(nickname)){r.className='result show bad';r.textContent='Use 2–20 letters, numbers, spaces, underscores, or hyphens. Do not use your real name.';return}if(state.accepted.length<1){r.className='result show bad';r.textContent='Grow at least one leaf before publishing a score.';return}const b=$('publishScore');b.disabled=true;try{const res=await fetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname,score:state.accepted.length})});const data=await res.json();if(!res.ok)throw Error(data.error||'Could not publish score');r.className='result show good';r.textContent='Score submitted! Your best score for this nickname is now on the shared leaderboard.';await loadLeaderboard()}catch(e){r.className='result show bad';r.textContent=e.message+' The online leaderboard may not be configured yet.'}finally{b.disabled=false}};
+function shuffle(items){
+  const a=items.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function setupQuiz(forceNew=false){
+  const week=weekKey();
+  if(forceNew || state.quiz.week!==week || !Array.isArray(state.quiz.questions) || state.quiz.questions.length!==5){
+    state.quiz={week,questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false};
+  }
+  if(state.lastWateredWeek===week){
+    $('wateringStatus').textContent='Your tree has already been watered this week. A new watering attempt unlocks next week.';
+  }else $('wateringStatus').textContent='Answer at least 4 of 5 questions correctly to restore 25 health points.';
+  renderQuiz();
+}
+function renderQuiz(){
+  const qstate=state.quiz;
+  if(qstate.finished){finishQuizDisplay();return;}
+  const q=quizBank[qstate.questions[qstate.index]];
+  $('quizProgress').textContent=`Question ${qstate.index+1} of 5 · ${qstate.correct} correct so far`;
+  $('quizQuestion').textContent=q.q;
+  const wrap=$('quizOptions');wrap.replaceChildren();
+  q.o.forEach((option,i)=>{
+    const b=document.createElement('button');b.className='quiz-option';b.textContent=String.fromCharCode(65+i)+'. '+option;b.type='button';
+    b.onclick=()=>answerQuiz(i,b);wrap.appendChild(b);
+  });
+  $('quizResult').className='result';$('quizResult').textContent='';
+  $('quizNext').hidden=false;$('quizNext').disabled=true;$('quizNext').textContent=qstate.index===4?'Finish quiz':'Next question';
+  $('quizRetry').hidden=true;scheduleSync();
+}
+function answerQuiz(selected,button){
+  const qs=state.quiz;if(qs.answered || qs.finished)return;
+  const q=quizBank[qs.questions[qs.index]];qs.answered=true;
+  const buttons=[...$('quizOptions').querySelectorAll('button')];
+  buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
+  const correct=selected===q.a;if(correct)qs.correct++;
+  $('quizResult').className='result show '+(correct?'good':'bad');
+  $('quizResult').textContent=(correct?'Correct. ':'Not quite. ')+q.why;
+  $('quizProgress').textContent=`Question ${qs.index+1} of 5 · ${qs.correct} correct so far`;
+  $('quizNext').disabled=false;
+  if(qs.index===4)$('quizNext').textContent='See results';
+  scheduleSync();
+}
+function finishQuizDisplay(){
+  const week=weekKey(),won=state.quiz.correct>=4;
+  if(won && state.lastWateredWeek!==week){state.health=Math.min(100,state.health+25);state.lastWateredWeek=week;state.lastDecayWeek=week;}
+  $('quizProgress').textContent=`Quiz complete · ${state.quiz.correct}/5 correct`;
+  $('quizQuestion').textContent=won?'Your learning tree has been watered.':'Good practice. Review the explanations and try another set.';
+  $('quizOptions').replaceChildren();$('quizNext').hidden=true;$('quizRetry').hidden=false;
+  $('quizResult').className='result show '+(won?'good':'bad');
+  $('quizResult').textContent=won?(state.lastWateredWeek===week?'Well done! You reached the 4/5 target. Your tree health has been restored for this week.':'You have already used this week’s watering reward.'):`You scored ${state.quiz.correct}/5. You need at least 4 correct answers to water the tree.`;
+  $('wateringStatus').textContent=state.lastWateredWeek===week?'Watering completed for this week.':"Try another five-question set. The weekly watering reward is available until you earn it.";
+  renderTree();scheduleSync();
+}
+$('quizNext').onclick=()=>{
+  if(!state.quiz.answered)return;
+  if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay();return;}
+  state.quiz.index++;state.quiz.answered=false;renderQuiz();
+};
+$('quizRetry').onclick=()=>{
+  if(state.lastWateredWeek===weekKey()){setMessage('Your tree has already been watered this week.','good');return;}
+  state.quiz={week:weekKey(),questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false};
+  renderQuiz();scheduleSync();
+};
+
+$('submit').onclick=async()=>{
+  const value=$('entry').value.trim(),button=$('submit'),result=$('result');
+  if(!value){result.className='result show bad';result.textContent='Write a word, phrase or sentence first.';return;}
+  if(value.length>180){result.className='result show bad';result.textContent='Keep each entry to 180 characters or fewer.';return;}
+  if(state.accepted.some(x=>x.toLocaleLowerCase('en-US')===value.toLocaleLowerCase('en-US'))){result.className='result show bad';result.textContent='That entry is already on your tree. Try a new one.';return;}
+  button.disabled=true;button.textContent='Checking entry…';result.className='result show';result.textContent='Checking curriculum relevance…';
+  try{
+    const key=value.toLocaleLowerCase('en-US');let data=state.reviews[key];
+    if(!data){
+      const res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({text:value})});
+      data=await res.json();if(!res.ok)throw new Error(data.error||'AI service temporarily unavailable.');
+      state.reviews[key]={score:data.score,accept:data.accept,explanation:data.explanation};
+      const keys=Object.keys(state.reviews);while(keys.length>50)delete state.reviews[keys.shift()];
+    }
+    result.className='result show '+(data.accept?'good':'bad');
+    result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
+    if(data.accept){state.accepted.push(value);state.health=Math.min(100,state.health+2);$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
+  }catch(e){result.className='result show bad';result.textContent='The checker could not complete the request. '+e.message+' Please try again.';}
+  finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
+};
+$('reset').onclick=async()=>{
+  if(!confirm('Reset this profile’s tree progress? This change will sync to every device using the same Profile ID.'))return;
+  state=emptyState();renderTree();setupQuiz(true);scheduleSync();
+  $('result').className='result';$('quizResult').className='result';
+};
+async function loadLeaderboard(){
+  const list=$('leaderboardList');
+  try{
+    const res=await fetch('/api/leaderboard',{cache:'no-store'}),data=await res.json();
+    if(!res.ok)throw new Error(data.error||'Leaderboard unavailable');
+    list.replaceChildren();
+    if(!data.entries?.length){const li=document.createElement('li');li.textContent='No scores yet. Grow a leaf to join the board.';list.appendChild(li);return;}
+    data.entries.forEach(entry=>{
+      const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=entry.nickname;
+      const score=document.createTextNode(' · '+entry.score+' leaves');li.append(strong,score);list.appendChild(li);
+    });
+    $('leaderboardResult').className='result';
+  }catch(e){$('leaderboardResult').className='result show bad';$('leaderboardResult').textContent='Could not refresh the leaderboard. '+e.message;}
+}
 $('refreshLeaderboard').onclick=loadLeaderboard;
-$('reset').onclick=()=>{if(confirm('Reset this browser’s tree progress?')){state={accepted:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{}};render();setupWeeklyQuiz();$('result').className='result';$('quizResult').className='result'}};applyWeeklyDecay();render();setupWeeklyQuiz();loadLeaderboard();
-</script></body></html>
+window.addEventListener('online',()=>{syncProfile();loadLeaderboard();});
+window.addEventListener('pagehide',()=>{saveLocal();});
+(async()=>{
+  await initializeProfile();
+  renderTree();
+  loadLeaderboard();
+  // Refresh shared scores in the background, without requiring a button press.
+  setInterval(loadLeaderboard,10000);
+})();
+</script>
+</body>
+</html>
