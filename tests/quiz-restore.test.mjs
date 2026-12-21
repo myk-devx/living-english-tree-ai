@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import { normalizeQuizProgress } from '../src/quiz-progress.js';
 
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const days = html.match(/\/\/ LEARNING-DAYS-START[\s\S]*?\/\/ LEARNING-DAYS-END/)?.[0];
 const bank = html.match(/const quizBank=\[[\s\S]*?\n\];/)?.[0];
 const order = html.match(/\/\/ QUIZ-ORDER-START[\s\S]*?\/\/ QUIZ-ORDER-END/)?.[0];
 const functions = html.match(/function validQuizState\([\s\S]*?(?=function finishQuizDisplay\()/)?.[0];
@@ -31,12 +32,13 @@ const context = {
   state: { quiz: {}, lastWateredWeek: '' },
   document: { createElement: () => new Element() },
   $: getElement,
+  todayKey: () => '2026-12-21',
   weekKey: () => week,
   shuffle: items => items,
   scheduleSync: () => {},
   finishQuizDisplay: () => { context.finished = true; }
 };
-vm.runInNewContext(bank + '\n' + order + '\n' + functions + '\n' + next +
+vm.runInNewContext(days + '\n' + bank + '\n' + order + '\n' + functions + '\n' + next +
   '\nthis.bank=quizBank;this.order=quizOptionOrder;this.setup=setupQuiz;this.answer=answerQuiz;', context);
 
 const base = { week, questions: [0, 1, 2, 3, 4], index: 1, correct: 1, answered: false, finished: false };

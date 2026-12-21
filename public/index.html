@@ -158,7 +158,55 @@ function makeProfileId(){
   return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function makeNickname(){ return 'Tree' + Math.random().toString(36).slice(2,8).toUpperCase(); }
-function emptyState(){ return {accepted:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
+// LEARNING-DAYS-START
+const MAX_STREAK_DAYS = 90;
+
+function dateParts(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return [year, month, day];
+}
+
+function isDateKey(value) {
+  return Boolean(dateParts(value));
+}
+
+function shiftDay(day, amount) {
+  const parts = dateParts(day);
+  if (!parts || !Number.isInteger(amount)) return '';
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + amount));
+  return String(date.getUTCFullYear()).padStart(4, '0') + '-' +
+    String(date.getUTCMonth() + 1).padStart(2, '0') + '-' +
+    String(date.getUTCDate()).padStart(2, '0');
+}
+
+function normalizeDays(days) {
+  return [...new Set((Array.isArray(days) ? days : []).filter(isDateKey))].sort().slice(-MAX_STREAK_DAYS);
+}
+
+function recordDay(days, today) {
+  return normalizeDays(isDateKey(today) ? [...normalizeDays(days), today] : days);
+}
+
+function streakFromDays(days, today) {
+  if (!isDateKey(today)) return 0;
+  const recorded = new Set(normalizeDays(days));
+  let cursor = recorded.has(today) ? today : shiftDay(today, -1);
+  let count = 0;
+  while (recorded.has(cursor) && count < MAX_STREAK_DAYS) {
+    count++;
+    cursor = shiftDay(cursor, -1);
+  }
+  return count;
+}
+// LEARNING-DAYS-END
+function todayKey(){
+  const now=new Date();
+  return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+}
+function emptyState(){ return {accepted:[],streakDays:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
 let profileId = '';
 let nickname = '';
 let state = emptyState();
@@ -170,6 +218,7 @@ function sanitizeState(value){
   const clean = emptyState();
   if (!value || typeof value !== 'object') return clean;
   clean.accepted = Array.isArray(value.accepted) ? value.accepted.filter(x=>typeof x==='string' && x.length<=180).slice(0,1000) : [];
+  clean.streakDays = normalizeDays(value.streakDays);
   clean.health = Number.isFinite(Number(value.health)) ? Math.max(0,Math.min(100,Number(value.health))) : 100;
   clean.lastWateredWeek = typeof value.lastWateredWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastWateredWeek) ? value.lastWateredWeek : '';
   clean.lastDecayWeek = typeof value.lastDecayWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDecayWeek) ? value.lastDecayWeek : weekKey();
@@ -310,7 +359,7 @@ function svgEl(tag,attrs={}){const el=document.createElementNS(NS,tag);for(const
 function renderTree(){
   $('count').textContent=state.accepted.length;
   $('health').textContent=Math.round(state.health)+'%';
-  $('streak').textContent=state.accepted.length;
+  $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   $('healthBar').style.width=state.health+'%';
   $('healthBar').style.background=state.health<30?'#a84e42':state.health<60?'#b48a38':'var(--green-700)';
   $('trunk').style.opacity=String(.28+.72*state.health/100);
@@ -494,6 +543,8 @@ function answerQuiz(selected,button){
   const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);
   qs.answered=true;qs.selected=selected;delete qs.unrecorded;
   if(selected===correctPosition)qs.correct++;
+  state.streakDays=recordDay(state.streakDays,todayKey());
+  $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   renderQuiz();
   $('quizNext').focus();
 }
@@ -536,7 +587,7 @@ $('submit').onclick=async()=>{
     }
     result.className='result show '+(data.accept?'good':'bad');
     result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
-    if(data.accept){state.accepted.push(value);state.health=Math.min(100,state.health+2);$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
+    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());state.health=Math.min(100,state.health+2);$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
   }catch(e){result.className='result show bad';result.textContent='The checker could not complete the request. '+e.message+' Please try again.';}
   finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
 };

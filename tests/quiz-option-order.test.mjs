@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const days = html.match(/\/\/ LEARNING-DAYS-START[\s\S]*?\/\/ LEARNING-DAYS-END/)?.[0];
 const bank = html.match(/const quizBank=\[[\s\S]*?\n\];/)?.[0];
 const helpers = html.match(/\/\/ QUIZ-ORDER-START[\s\S]*?\/\/ QUIZ-ORDER-END/)?.[0];
 const quiz = html.match(/function renderQuiz\(\)[\s\S]*?(?=function finishQuizDisplay\()/)?.[0];
@@ -30,10 +31,11 @@ const context = {
   state: {},
   document: { createElement: () => new Element() },
   $: getElement,
+  todayKey: () => '2026-12-21',
   weekKey: () => '2026-12-21',
   scheduleSync: () => {}
 };
-vm.runInNewContext(bank + '\n' + helpers + '\n' + quiz +
+vm.runInNewContext(days + '\n' + bank + '\n' + helpers + '\n' + quiz +
   '\nthis.bank=quizBank;this.order=optionOrder;this.render=renderQuiz;this.answer=answerQuiz;', context);
 
 const positions = [0, 0, 0, 0];

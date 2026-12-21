@@ -1,4 +1,5 @@
 import { normalizeQuizProgress } from "./quiz-progress.js";
+import { normalizeDays } from "./learning-days.js";
 
 const json = (body, status = 200) =>
   Response.json(body, {
@@ -446,6 +447,7 @@ function sanitizeRemoteState(value) {
 
   return {
     accepted: value.accepted,
+    streakDays: normalizeDays(value.streakDays),
     health,
     lastWateredWeek,
     lastDecayWeek,
