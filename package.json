@@ -11,7 +11,8 @@
     "test:save-status": "node tests/save-status.test.mjs",
     "test:quiz-watering": "node tests/quiz-watering.test.mjs",
     "test:curriculum": "node tests/curriculum-relevance.test.mjs",
-    "test:functional": "node --check src/worker.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days && npm run test:quiz-watering && npm run test:save-status && npm run test:curriculum"
+    "test:database": "node --disable-warning=ExperimentalWarning tests/profile-schema.test.mjs",
+    "test:functional": "node --check src/worker.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days && npm run test:quiz-watering && npm run test:save-status && npm run test:curriculum && npm run test:database"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

@@ -51,6 +51,7 @@ const context = {
   document: { createElement: () => new Element(), createElementNS: () => new Element(), querySelectorAll: () => [] },
   $: get,
   weekKey: () => week,
+  refreshLearningWeek: () => false,
   todayKey: () => '2026-12-21',
   shuffle: values => values,
   scheduleSync() {},

@@ -236,6 +236,7 @@ let syncTimer = null;
 let isSyncing = false;
 let pendingSync = false;
 let lastLocalSaveOk = false;
+let displayedWeek = weekKey();
 
 function sanitizeState(value){
   const clean = emptyState();
@@ -269,6 +270,16 @@ function saveLocal(){
 function applyWeeklyDecay(){
   const now=weekKey(), weeks=weeksBetween(state.lastDecayWeek,now);
   if(weeks>0){state.health=Math.max(0,state.health-12*weeks);state.lastDecayWeek=now;}
+}
+function refreshLearningWeek(){
+  const now=weekKey();
+  if(now===displayedWeek)return false;
+  displayedWeek=now;
+  applyWeeklyDecay();
+  setupQuiz(false);
+  renderTree();
+  scheduleSync();
+  return true;
 }
 async function apiProfile(method='GET'){
   if(method==='GET'){
@@ -572,6 +583,7 @@ function renderQuiz(){
   $('quizRetry').hidden=true;scheduleSync();
 }
 function answerQuiz(selected,button){
+  if(refreshLearningWeek())return;
   const qs=state.quiz;if(qs.answered || qs.finished)return;
   const q=quizBank[qs.questions[qs.index]];
   const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);
@@ -607,12 +619,14 @@ function finishQuizDisplay(animate=false){
 }
 $('retrySync').onclick=()=>syncProfile();
 $('quizNext').onclick=()=>{
+  if(refreshLearningWeek())return;
   if(!state.quiz.answered&&!state.quiz.unrecorded)return;
   delete state.quiz.unrecorded;
   if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay(true);return;}
   state.quiz.index++;state.quiz.answered=false;state.quiz.selected=null;renderQuiz();
 };
 $('quizRetry').onclick=()=>{
+  if(refreshLearningWeek())return;
   if(state.lastWateredWeek===weekKey()){setMessage('Your tree has already been watered this week.','good');return;}
   state.quiz={week:weekKey(),questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false,selected:null};
   renderQuiz();scheduleSync();
@@ -662,8 +676,11 @@ window.addEventListener('online',()=>{syncProfile();loadLeaderboard();});
 window.addEventListener('pagehide',()=>{saveLocal();});
 (async()=>{
   await initializeProfile();
+  refreshLearningWeek();
   renderTree();
   loadLeaderboard();
+  window.addEventListener('focus',refreshLearningWeek);
+  setInterval(refreshLearningWeek,60000);
   // Refresh shared scores in the background, without requiring a button press.
   setInterval(loadLeaderboard,10000);
 })();

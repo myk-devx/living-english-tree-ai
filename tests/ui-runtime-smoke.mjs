@@ -64,10 +64,13 @@ function launch() {
     setItem: (key, value) => storage.set(key, String(value)),
     removeItem: key => storage.delete(key)
   };
+  let currentTime = new Date(2026, 11, 5, 12).getTime();
   class FixedDate extends Date {
-    constructor(...args) { super(...(args.length ? args : ['2026-12-05T12:00:00Z'])); }
-    static now() { return Date.parse('2026-12-05T12:00:00Z'); }
+    constructor(...args) { super(...(args.length ? args : [currentTime])); }
+    static now() { return currentTime; }
   }
+  const intervals = new Map();
+  const events = new Map();
   let aiCalls = 0;
   const fetch = async (url, options = {}) => {
     const path = String(url);
@@ -85,11 +88,17 @@ function launch() {
   };
   const context = {
     document, localStorage, fetch, crypto: webcrypto, Date: FixedDate, console,
-    window: { addEventListener() {} }, navigator: {}, confirm: () => true,
-    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}
+    window: { addEventListener: (name, fn) => events.set(name, fn) }, navigator: {}, confirm: () => true,
+    setTimeout: () => 1, clearTimeout() {},
+    setInterval: (fn, delay) => { intervals.set(delay, fn); return intervals.size; }, clearInterval() {}
   };
   vm.runInNewContext(script + '\nthis.testApp={state:()=>state,bank:quizBank,order:quizOptionOrder,decay:applyWeeklyDecay,render:renderTree};', context);
-  return { get, context, aiCalls: () => aiCalls, storage };
+  return {
+    get, context, aiCalls: () => aiCalls, storage,
+    setDate: date => { currentTime = date.getTime(); },
+    runInterval: delay => intervals.get(delay)?.(),
+    emit: name => events.get(name)?.()
+  };
 }
 
 const app = launch();
@@ -136,5 +145,21 @@ app.context.testApp.decay();
 assert.equal(state.health, 46, 'Two elapsed weeks weaken the tree by 24 points');
 app.context.testApp.decay();
 assert.equal(state.health, 46, 'Decay is applied once');
+app.setDate(new Date(2026, 11, 7, 12));
+app.runInterval(60000);
+assert.equal(state.health, 34, 'An open page applies decay when the week changes');
+assert.equal(state.quiz.week, '2026-12-07', 'The new week has a fresh quiz');
+assert.equal(state.quiz.finished, false);
+assert.equal(state.accepted.length, 1, 'A week change does not add entries');
+app.emit('focus');
+assert.equal(state.health, 34, 'Repeated refreshes do not apply decay again');
 assert.ok(app.storage.size > 0);
+
+const stale = launch();
+await new Promise(resolve => setImmediate(resolve));
+const oldAnswer = stale.get('quizOptions').children[0];
+stale.setDate(new Date(2026, 11, 7, 12));
+oldAnswer.onclick();
+assert.equal(stale.context.testApp.state().quiz.week, '2026-12-07');
+assert.equal(stale.context.testApp.state().quiz.answered, false, 'An old answer is not counted in the new week');
 console.log('UI runtime checks passed with simulated browser, AI, and offline profile service.');

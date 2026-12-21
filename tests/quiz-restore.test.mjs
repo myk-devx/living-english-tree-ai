@@ -34,6 +34,7 @@ const context = {
   $: getElement,
   todayKey: () => '2026-12-21',
   weekKey: () => week,
+  refreshLearningWeek: () => false,
   shuffle: items => items,
   scheduleSync: () => {},
   finishQuizDisplay: () => { context.finished = true; }

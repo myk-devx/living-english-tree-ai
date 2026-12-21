@@ -33,6 +33,7 @@ const context = {
   $: getElement,
   todayKey: () => '2026-12-21',
   weekKey: () => '2026-12-21',
+  refreshLearningWeek: () => false,
   scheduleSync: () => {}
 };
 vm.runInNewContext(days + '\n' + bank + '\n' + helpers + '\n' + quiz +

@@ -20,16 +20,17 @@ The entry checker recognises a selection of official examples directly. Other wo
 - `public/index.html` contains the browser interface.
 - `src/worker.js` contains the Cloudflare Worker.
 - `src/learning-days.js` and `src/quiz-progress.js` contain progress helpers. Tests check the matching browser helpers.
-- `schema.sql` creates only the leaderboard table. The Worker also uses a profiles table, so this file alone does not set up a fresh database.
+- `schema.sql` creates the leaderboard and profile tables used by this version of the Worker.
+- `migrations/0001_profiles.sql` adds the profile table to an older database without changing existing rows. It is a smaller migration than the candidate's 0001 and does not include the candidate's additional tables or later migrations.
 - `wrangler.jsonc` holds the existing Worker configuration. Do not run a migration or deploy from this draft.
 - `tests/` contains local checks.
 
 ## Local checks
 
-Use a current Node.js version with built-in web APIs. Run `npm run test:functional` for the learning and interface checks. Run `npm run check` for the full repository checks. Individual focused checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering`, `npm run test:save-status` and `npm run test:curriculum`.
+Use Node.js with built-in web APIs and SQLite. The functional checks were run with Node.js v26.13.1. Run `npm run test:functional` for learning, interface and local database checks. Individual checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering`, `npm run test:save-status`, `npm run test:curriculum` and `npm run test:database`.
 
-The UI smoke test uses a simulated browser and services. Curriculum relevance tests use a mocked AI response. Full release validation remains outstanding. Profile synchronization, score verification and the candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
+The UI smoke test uses a simulated browser and services, including a week change while the page stays open. Curriculum relevance tests use a mocked AI response. Database checks use in-memory SQLite. Full release validation remains outstanding. Profile synchronization, score verification and the remaining candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
 
 ## Before any release
 
-Review the privacy notice with the supervising teacher. The candidate migration `0003_entry_verifications.sql` resets existing profile scores and removes a saved JSON field. Do not apply it to production. First make and verify a backup on an isolated database, rehearse the change there, review the effects on existing scores and agree on a recovery plan. Production changes require explicit approval.
+Review the privacy notice with the supervising teacher. The candidate migration `0003_entry_verifications.sql` resets existing profile scores and removes a saved JSON field. It is deliberately excluded here. Do not apply it to production. See [the release preparation checklist](RELEASE-READINESS.md) for the backup, rehearsal and approval steps.
