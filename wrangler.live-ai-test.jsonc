@@ -1,0 +1,6 @@
+{
+  "name": "living-english-tree-live-ai-test",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "ai": { "binding": "AI", "remote": true }
+}

@@ -46,6 +46,12 @@ Use Node.js with built-in web APIs and SQLite. The functional checks were run wi
 
 The UI smoke test uses a simulated browser and services, including a week change while the page stays open. Curriculum relevance tests use a mocked AI response. Database checks use in-memory SQLite. Synchronization tests use a simulated browser and the local Worker with SQLite, covering simultaneous saves, offline reloads and reset conflicts. Full release validation remains outstanding. Score verification and the remaining candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
 
+### Optional live AI check
+
+This check sends two fictional examples to Cloudflare Workers AI and can incur usage charges. It uses a local Worker with no database binding. It does not deploy the app. A Cloudflare account with Workers AI access is required.
+
+After installing dependencies, sign in with `npx wrangler login`. Then start the local Worker with `npx wrangler dev --config wrangler.live-ai-test.jsonc --ip 127.0.0.1 --port 49368`. In a second terminal run `npm run test:ai-live`. Stop the Worker with Ctrl+C when finished. Keep this separate from the mocked curriculum checks.
+
 ## Before any release
 
 Review the privacy notice with the supervising teacher. The candidate migration `0003_entry_verifications.sql` resets existing profile scores and removes a saved JSON field. It is deliberately excluded here. Do not apply it to production. See [the release preparation checklist](RELEASE-READINESS.md) for the backup, rehearsal and approval steps.
