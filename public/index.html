@@ -404,6 +404,19 @@ function shuffle(items){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
+// QUIZ-ORDER-START
+// Deterministic option order: depends only on (quiz week, question text), so it is
+// identical on every device, survives reloads, and is never stored in the profile.
+function hashString(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;}
+function seededRandom(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function optionOrder(week,questionText,count){
+  const rand=seededRandom(hashString(week+'|'+questionText));
+  const order=Array.from({length:count},(_,i)=>i);
+  for(let i=count-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  return order; // order[displayPosition] = original option index
+}
+function quizOptionOrder(qs,q){return optionOrder(qs.week||weekKey(),q.q,q.o.length);}
+// QUIZ-ORDER-END
 function setupQuiz(forceNew=false){
   const week=weekKey();
   if(forceNew || state.quiz.week!==week || !Array.isArray(state.quiz.questions) || state.quiz.questions.length!==5){
@@ -421,7 +434,9 @@ function renderQuiz(){
   $('quizProgress').textContent=`Question ${qstate.index+1} of 5 · ${qstate.correct} correct so far`;
   $('quizQuestion').textContent=q.q;
   const wrap=$('quizOptions');wrap.replaceChildren();
-  q.o.forEach((option,i)=>{
+  const order=quizOptionOrder(qstate,q);
+  order.forEach((originalIndex,i)=>{
+    const option=q.o[originalIndex];
     const b=document.createElement('button');b.className='quiz-option';b.textContent=String.fromCharCode(65+i)+'. '+option;b.type='button';
     b.onclick=()=>answerQuiz(i,b);wrap.appendChild(b);
   });
@@ -431,10 +446,11 @@ function renderQuiz(){
 }
 function answerQuiz(selected,button){
   const qs=state.quiz;if(qs.answered || qs.finished)return;
-  const q=quizBank[qs.questions[qs.index]];qs.answered=true;
+  const q=quizBank[qs.questions[qs.index]];
+  const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);qs.answered=true;
   const buttons=[...$('quizOptions').querySelectorAll('button')];
-  buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
-  const correct=selected===q.a;if(correct)qs.correct++;
+  buttons.forEach((b,i)=>{b.disabled=true;if(i===correctPosition)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
+  const correct=selected===correctPosition;if(correct)qs.correct++;
   $('quizResult').className='result show '+(correct?'good':'bad');
   $('quizResult').textContent=(correct?'Correct. ':'Not quite. ')+q.why;
   $('quizProgress').textContent=`Question ${qs.index+1} of 5 · ${qs.correct} correct so far`;
