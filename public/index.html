@@ -417,10 +417,28 @@ function optionOrder(week,questionText,count){
 }
 function quizOptionOrder(qs,q){return optionOrder(qs.week||weekKey(),q.q,q.o.length);}
 // QUIZ-ORDER-END
+function validQuizState(qs){
+  return qs && typeof qs==='object' && qs.week===weekKey() &&
+    Array.isArray(qs.questions) && qs.questions.length===5 &&
+    new Set(qs.questions).size===5 &&
+    qs.questions.every(i=>Number.isInteger(i)&&i>=0&&i<quizBank.length) &&
+    Number.isInteger(qs.index) && qs.index>=0 && qs.index<=4;
+}
 function setupQuiz(forceNew=false){
   const week=weekKey();
-  if(forceNew || state.quiz.week!==week || !Array.isArray(state.quiz.questions) || state.quiz.questions.length!==5){
-    state.quiz={week,questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false};
+  if(forceNew || !validQuizState(state.quiz)){
+    state.quiz={week,questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false,selected:null};
+  }else{
+    const qs=state.quiz;
+    const selectionValid=Number.isInteger(qs.selected)&&qs.selected>=0&&qs.selected<4;
+    qs.correct=Number.isInteger(qs.correct)?Math.max(0,Math.min(5,qs.correct)):0;
+    if(!qs.finished && (qs.unrecorded===true || (qs.answered===true&&!selectionValid))){
+      qs.answered=false;qs.correct=Math.min(qs.correct,qs.index);qs.selected=null;qs.unrecorded=true;
+    }else{
+      qs.answered=qs.answered===true&&selectionValid;
+      qs.selected=qs.answered?qs.selected:null;
+      delete qs.unrecorded;
+    }
   }
   if(state.lastWateredWeek===week){
     $('wateringStatus').textContent='Your tree has already been watered this week. A new watering attempt unlocks next week.';
@@ -431,32 +449,53 @@ function renderQuiz(){
   const qstate=state.quiz;
   if(qstate.finished){finishQuizDisplay();return;}
   const q=quizBank[qstate.questions[qstate.index]];
-  $('quizProgress').textContent=`Question ${qstate.index+1} of 5 · ${qstate.correct} correct so far`;
+  $('quizProgress').textContent='Question '+(qstate.index+1)+' of 5 · '+qstate.correct+' correct so far';
   $('quizQuestion').textContent=q.q;
   const wrap=$('quizOptions');wrap.replaceChildren();
-  const order=quizOptionOrder(qstate,q);
+  const order=quizOptionOrder(qstate,q),correctPosition=order.indexOf(q.a);
   order.forEach((originalIndex,i)=>{
     const option=q.o[originalIndex];
-    const b=document.createElement('button');b.className='quiz-option';b.textContent=String.fromCharCode(65+i)+'. '+option;b.type='button';
-    b.onclick=()=>answerQuiz(i,b);wrap.appendChild(b);
+    const b=document.createElement('button');b.className='quiz-option';
+    b.textContent=String.fromCharCode(65+i)+'. '+option;b.type='button';
+    if(qstate.answered){
+      b.disabled=true;
+      if(i===correctPosition){
+        b.classList.add('correct');
+        b.setAttribute('aria-label',(i===qstate.selected?'Your answer, correct: ':'Correct answer: ')+option);
+        b.textContent+=i===qstate.selected?' (your answer, correct)':' (correct answer)';
+      }
+      if(i===qstate.selected&&i!==correctPosition){
+        b.classList.add('wrong');b.setAttribute('aria-label','Your incorrect answer: '+option);
+        b.textContent+=' (your answer)';
+      }
+    }else{
+      b.onclick=()=>answerQuiz(i,b);
+      if(qstate.unrecorded&&i===correctPosition){b.classList.add('correct');b.setAttribute('aria-label','Correct answer: '+option);}
+    }
+    wrap.appendChild(b);
   });
-  $('quizResult').className='result';$('quizResult').textContent='';
-  $('quizNext').hidden=false;$('quizNext').disabled=true;$('quizNext').textContent=qstate.index===4?'Finish quiz':'Next question';
+  $('quizResult').className='result';
+  $('quizResult').textContent='';
+  if(qstate.answered){
+    const correct=qstate.selected===correctPosition;
+    $('quizResult').className='result show '+(correct?'good':'bad');
+    $('quizResult').textContent=(correct?'Correct. ':'Not quite. Your answer: '+q.o[order[qstate.selected]]+'. Correct answer: '+q.o[q.a]+'. ')+q.why;
+  }else if(qstate.unrecorded){
+    $('quizResult').className='result show good';
+    $('quizResult').textContent='Your previous answer was not recorded. Correct answer: '+q.o[q.a]+'. You can continue or answer again.';
+  }
+  $('quizNext').hidden=false;$('quizNext').disabled=!qstate.answered&&!qstate.unrecorded;
+  $('quizNext').textContent=qstate.index===4?'See results':'Next question';
   $('quizRetry').hidden=true;scheduleSync();
 }
 function answerQuiz(selected,button){
   const qs=state.quiz;if(qs.answered || qs.finished)return;
   const q=quizBank[qs.questions[qs.index]];
-  const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);qs.answered=true;
-  const buttons=[...$('quizOptions').querySelectorAll('button')];
-  buttons.forEach((b,i)=>{b.disabled=true;if(i===correctPosition)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
-  const correct=selected===correctPosition;if(correct)qs.correct++;
-  $('quizResult').className='result show '+(correct?'good':'bad');
-  $('quizResult').textContent=(correct?'Correct. ':'Not quite. ')+q.why;
-  $('quizProgress').textContent=`Question ${qs.index+1} of 5 · ${qs.correct} correct so far`;
-  $('quizNext').disabled=false;
-  if(qs.index===4)$('quizNext').textContent='See results';
-  scheduleSync();
+  const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);
+  qs.answered=true;qs.selected=selected;delete qs.unrecorded;
+  if(selected===correctPosition)qs.correct++;
+  renderQuiz();
+  $('quizNext').focus();
 }
 function finishQuizDisplay(){
   const week=weekKey(),won=state.quiz.correct>=4;
@@ -470,13 +509,14 @@ function finishQuizDisplay(){
   renderTree();scheduleSync();
 }
 $('quizNext').onclick=()=>{
-  if(!state.quiz.answered)return;
+  if(!state.quiz.answered&&!state.quiz.unrecorded)return;
+  delete state.quiz.unrecorded;
   if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay();return;}
-  state.quiz.index++;state.quiz.answered=false;renderQuiz();
+  state.quiz.index++;state.quiz.answered=false;state.quiz.selected=null;renderQuiz();
 };
 $('quizRetry').onclick=()=>{
   if(state.lastWateredWeek===weekKey()){setMessage('Your tree has already been watered this week.','good');return;}
-  state.quiz={week:weekKey(),questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false};
+  state.quiz={week:weekKey(),questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false,selected:null};
   renderQuiz();scheduleSync();
 };
 

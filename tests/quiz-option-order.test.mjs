@@ -17,6 +17,8 @@ class Element {
   replaceChildren() { this.children = []; }
   appendChild(child) { this.children.push(child); }
   querySelectorAll() { return this.children; }
+  setAttribute(name, value) { this[name] = value; }
+  focus() {}
 }
 
 const elements = new Map();
@@ -51,9 +53,10 @@ for (let week = 0; week < 95; week++) {
       assert.equal(buttons.length, 4);
       assert.equal(buttons[selected].textContent, String.fromCharCode(65 + selected) + '. ' + question.o[order[selected]]);
       context.answer(selected, buttons[selected]);
+      const updatedButtons = getElement('quizOptions').children;
       assert.equal(context.state.quiz.correct, selected === correct ? 1 : 0);
-      assert.ok(buttons[correct].className.includes('correct'));
-      if (selected !== correct) assert.ok(buttons[selected].className.includes('wrong'));
+      assert.ok(updatedButtons[correct].className.includes('correct'));
+      if (selected !== correct) assert.ok(updatedButtons[selected].className.includes('wrong'));
     }
   }
 }

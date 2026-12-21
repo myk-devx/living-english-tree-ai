@@ -1,3 +1,5 @@
+import { normalizeQuizProgress } from "./quiz-progress.js";
+
 const json = (body, status = 200) =>
   Response.json(body, {
     status,
@@ -440,42 +442,14 @@ function sanitizeRemoteState(value) {
     return null;
   }
 
-  const quiz =
-    value.quiz && typeof value.quiz === "object"
-      ? value.quiz
-      : {};
-
-  const questions = Array.isArray(quiz.questions)
-    ? quiz.questions
-        .slice(0, 5)
-        .filter(
-          n => Number.isInteger(n) && n >= 0 && n < 50
-        )
-    : [];
+  const quiz = normalizeQuizProgress(value.quiz);
 
   return {
     accepted: value.accepted,
     health,
     lastWateredWeek,
     lastDecayWeek,
-    quiz: {
-      week:
-        typeof quiz.week === "string" &&
-        /^\d{4}-\d{2}-\d{2}$/.test(quiz.week)
-          ? quiz.week
-          : "",
-      questions,
-      index: Math.max(
-        0,
-        Math.min(4, Number(quiz.index) || 0)
-      ),
-      correct: Math.max(
-        0,
-        Math.min(5, Number(quiz.correct) || 0)
-      ),
-      answered: Boolean(quiz.answered),
-      finished: Boolean(quiz.finished)
-    }
+    quiz
   };
 }
 
