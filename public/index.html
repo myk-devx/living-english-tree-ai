@@ -15,6 +15,10 @@ header{background:var(--green-950);color:#fff;padding:25px 18px 23px;border-bott
 .brand-mark{width:54px;height:54px;flex:none;border:1px solid #ffffff50;border-radius:15px;display:grid;place-items:center;font-size:29px;background:#ffffff0d}
 h1{font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.15;margin:0;letter-spacing:-.035em}
 header p{margin:7px 0 0;color:#d7e6dc;max-width:680px;font-size:.95rem}
+.start-link{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:10px;background:#f2d788;color:#12352c;text-decoration:none;font-weight:750}
+.start-link:focus-visible,summary:focus-visible{outline:3px solid #b9d6bd;outline-offset:3px}
+summary{cursor:pointer;font-weight:750;color:var(--green-950)}
+#practice{scroll-margin-top:12px}
 .eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:#e0c77f;font-weight:800;margin:0 0 5px}
 main{max-width:1120px;margin:22px auto 40px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:17px;align-items:start}
 .panel{background:#fffefa;border:1px solid var(--border);border-radius:18px;padding:19px;box-shadow:var(--shadow);min-width:0}
@@ -72,12 +76,12 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
 <header>
   <div class="header-inner">
     <div class="brand-mark" aria-hidden="true">🌿</div>
-    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>A curriculum-aligned learning space for Theme 1: School Life, culture, places and communication.</p></div>
+    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>Grow your tree as you practise English about School Life.</p><a class="start-link" href="#practice">Start a quiz</a></div>
   </div>
 </header>
 <main>
   <section class="panel tree-panel">
-    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Select any leaf to revisit the word or sentence behind it.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
+    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Tap a leaf to revisit a word or quiz question.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
     <div class="tree-wrap">
       <svg id="treeSvg" viewBox="0 0 360 360" role="img" aria-label="Interactive learning tree. Select a leaf to view its vocabulary entry.">
         <ellipse cx="180" cy="326" rx="112" ry="13" fill="#e3eadc"/>
@@ -86,28 +90,21 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
       </svg>
     </div>
     <div class="stats">
-      <div class="stat"><span>Accepted entries</span><strong id="count">0</strong></div>
+      <div class="stat"><span>Learning leaves</span><strong id="count">0</strong></div>
       <div class="stat"><span>Tree health</span><strong id="health">100%</strong></div>
       <div class="stat"><span>Learning streak</span><strong id="streak">0</strong></div>
     </div>
     <div class="progress-track" aria-label="Tree health"><div class="progress-bar" id="healthBar"></div></div>
-    <p class="hint" id="treeMessage" aria-live="polite">Your tree is ready. Add your first meaningful entry.</p>
-    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">Your saved entries appear as leaves. Tap one to inspect it.</span></div>
+    <p class="hint" id="treeMessage" aria-live="polite">Your tree is ready. Try a quiz or add a word!</p>
+    <p class="hint">Quiz leaves fade after a week without practice. Answer the question again to refresh them.</p>
+    <p class="hint" id="saveStatus" aria-live="polite">Saving progress on this device…</p>
+    <button id="retrySync" class="secondary small" hidden>Retry saving online</button>
+    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">Correct quiz answers and new words grow leaves here.</span></div>
     <h3>Recent entries</h3><div class="entries" id="entries"></div>
-    <button class="secondary full" id="reset">Reset this profile's progress</button>
   </section>
 
-  <section class="panel">
-    <div class="panel-head"><div><h2>Add a word or sentence</h2><p class="kicker">Entries are checked for genuine Theme 1 relevance.</p></div></div>
-    <label for="unit">Curriculum theme</label><select id="unit"><option value="school-life">Theme 1 · School Life</option></select>
-    <label for="entry">English entry</label><textarea id="entry" maxlength="180" placeholder="For example: I can speak Turkish and English."></textarea>
-    <p class="hint">Use vocabulary, phrases or sentences about countries, nationalities, languages, capitals, landmarks, activities and celebrations. Do not enter personal information.</p>
-    <button id="submit" class="full">Check entry & grow a leaf</button>
-    <div id="result" class="result" aria-live="polite"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><div><h2>Weekly curriculum quiz</h2><p class="kicker">A larger question bank with a fresh five-question attempt.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
+  <section class="panel" id="practice">
+    <div class="panel-head"><div><h2>Weekly quiz</h2><p class="kicker">Answer five questions. Correct answers grow or refresh leaves.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
     <p id="quizProgress">Question 1 of 5</p>
     <p id="quizQuestion">Preparing your quiz…</p>
     <div id="quizOptions"></div>
@@ -117,15 +114,26 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>Your cross-device profile</h2><p class="kicker">No account or password required. Your Profile ID is your private key.</p></div></div>
-    <p class="hint">This device receives its own profile automatically. Enter your Profile ID on another device to restore and continue the same tree.</p>
-    <label for="nickname">Display nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
-    <label>Your Profile ID</label><div class="profile-id" id="profileId" aria-live="polite">Creating profile…</div>
-    <div class="row" style="margin-top:8px"><button id="copyProfile" class="secondary" style="flex:1">Copy ID</button><button id="newProfile" class="ghost small">New profile</button></div>
-    <label for="importProfileId">Restore a profile on this device</label><input id="importProfileId" autocomplete="off" spellcheck="false" placeholder="Paste a Profile ID">
-    <button id="importProfile" class="full">Load profile from ID</button>
-    <div id="profileResult" class="result" aria-live="polite"></div>
-    <p class="hint">Keep the ID private: anyone who knows it can access and update that profile. A nickname is public on the leaderboard; the Profile ID is not.</p>
+    <div class="panel-head"><div><h2>Add a word or sentence</h2><p class="kicker">Entries are checked for genuine Theme 1 relevance.</p></div></div>
+    <label for="entry">English entry</label><textarea id="entry" maxlength="180" placeholder="For example: I can speak Turkish and English."></textarea>
+    <p class="hint">Try a word or sentence about countries, languages, places or celebrations. Leave out personal details.</p>
+    <button id="submit" class="full">Check entry & grow a leaf</button>
+    <div id="result" class="result" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>Share or restore progress</summary>
+      <p class="hint">Copy your code to use this tree on another device. Anyone with the code can open the profile.</p>
+      <p class="hint">Your progress and practice dates may also be saved online.</p>
+      <label>Your sharing code</label><div class="profile-id" id="profileId" aria-live="polite">Creating profile…</div>
+      <div class="row" style="margin-top:8px"><button id="copyProfile" class="secondary" style="flex:1">Copy code</button><button id="newProfile" class="ghost small">New profile</button></div>
+      <label for="importProfileId">Enter a sharing code</label><input id="importProfileId" autocomplete="off" spellcheck="false" placeholder="Paste your code">
+      <button id="importProfile" class="full">Load progress</button>
+      <div id="profileResult" class="result" aria-live="polite"></div>
+      <label for="nickname">Leaderboard nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
+      <button class="secondary full" id="reset">Reset this profile’s progress</button>
+    </details>
   </section>
 
   <section class="panel">
@@ -135,7 +143,7 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
     <div id="leaderboardResult" class="result" aria-live="polite"></div>
   </section>
 </main>
-<footer>Learning prototype · MEB Türkiye Yüzyılı Maarif Modeli · Grade 9 B1.1 Theme 1 · Progress is linked to your private Profile ID.</footer>
+<footer>Grade 9 · School Life practice · Use a nickname on the leaderboard and keep your sharing code private.</footer>
 
 <script>
 'use strict';
@@ -202,23 +210,53 @@ function streakFromDays(days, today) {
   return count;
 }
 // LEARNING-DAYS-END
+// QUIZ-PRACTICE-START
+function normalizeQuizPractice(value, bankSize = 40) {
+  const result = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+  for (const [key, day] of Object.entries(value)) {
+    const index = Number(key);
+    if (/^(0|[1-9]\d*)$/.test(key) && Number.isInteger(index) && index < bankSize && isDateKey(day)) {
+      result[key] = day;
+    }
+  }
+  return result;
+}
+
+function recordQuizPractice(value, index, day, bankSize = 40) {
+  const result = normalizeQuizPractice(value, bankSize);
+  if (Number.isInteger(index) && index >= 0 && index < bankSize && isDateKey(day)) {
+    const key = String(index);
+    if (!result[key] || day > result[key]) result[key] = day;
+  }
+  return result;
+}
+
+function quizLeafHealth(day, today) {
+  if (!isDateKey(day) || !isDateKey(today)) return 0;
+  const elapsed = Math.max(0, (Date.parse(today + 'T00:00:00Z') - Date.parse(day + 'T00:00:00Z')) / 86400000);
+  return Math.max(0, 100 - Math.floor(elapsed / 7) * 12);
+}
+// QUIZ-PRACTICE-END
 function todayKey(){
   const now=new Date();
   return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 }
-function emptyState(){ return {accepted:[],streakDays:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
+function emptyState(){ return {accepted:[],streakDays:[],quizPractice:{},health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
 let profileId = '';
 let nickname = '';
 let state = emptyState();
 let syncTimer = null;
 let isSyncing = false;
 let pendingSync = false;
+let lastLocalSaveOk = false;
 
 function sanitizeState(value){
   const clean = emptyState();
   if (!value || typeof value !== 'object') return clean;
   clean.accepted = Array.isArray(value.accepted) ? value.accepted.filter(x=>typeof x==='string' && x.length<=180).slice(0,1000) : [];
   clean.streakDays = normalizeDays(value.streakDays);
+  clean.quizPractice = normalizeQuizPractice(value.quizPractice);
   clean.health = Number.isFinite(Number(value.health)) ? Math.max(0,Math.min(100,Number(value.health))) : 100;
   clean.lastWateredWeek = typeof value.lastWateredWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastWateredWeek) ? value.lastWateredWeek : '';
   clean.lastDecayWeek = typeof value.lastDecayWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDecayWeek) ? value.lastDecayWeek : weekKey();
@@ -234,7 +272,14 @@ function sanitizeState(value){
   return clean;
 }
 function saveLocal(){
-  try { localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state})); } catch {}
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state}));
+    lastLocalSaveOk=true;
+    $('saveStatus').textContent='Progress saved on this device.';
+  } catch {
+    lastLocalSaveOk=false;
+    $('saveStatus').textContent='This device could not save progress. Keep this page open.';
+  }
 }
 function applyWeeklyDecay(){
   const now=weekKey(), weeks=weeksBetween(state.lastDecayWeek,now);
@@ -265,11 +310,15 @@ async function syncProfile(){
   isSyncing=true;pendingSync=false;
   try{
     await apiProfile('POST');
+    $('saveStatus').textContent=pendingSync?'Saving your latest progress…':'Progress saved online.';
+    $('retrySync').hidden=true;
     $('profileResult').className='result show good';
     $('profileResult').textContent='Profile synced. Your latest progress is saved online.';
   }catch(e){
+    $('saveStatus').textContent=lastLocalSaveOk?'Online saving failed. Your progress is on this device.':'Online saving failed. Keep this page open.';
+    $('retrySync').hidden=false;
     $('profileResult').className='result show bad';
-    $('profileResult').textContent='Progress is saved on this device. Online sync failed: '+e.message;
+    $('profileResult').textContent='Online saving failed. Try again.';
   }finally{
     isSyncing=false;
     if(pendingSync) syncTimer=setTimeout(syncProfile,500);
@@ -281,7 +330,7 @@ async function createNewProfile(){
   profileId=makeProfileId();nickname=makeNickname();state=emptyState();
   setProfileLabel();renderTree();setupQuiz(true);saveLocal();
   try{await apiProfile('POST');setMessage('New profile created and saved online. Keep your Profile ID private.');}
-  catch(e){setMessage('Profile created on this device, but online sync failed: '+e.message,'bad');}
+  catch(e){setMessage('Your profile is saved on this device. Online sync failed. Try again.','bad');}
   loadLeaderboard();
 }
 async function loadProfile(id){
@@ -345,7 +394,7 @@ $('importProfile').onclick=async()=>{
   const id=$('importProfileId').value.trim();
   $('importProfile').disabled=true;
   try{await loadProfile(id);$('importProfileId').value='';}
-  catch(e){setMessage(e.message,'bad');}
+  catch(e){setMessage('Could not load that progress. Check the code and try again.','bad');}
   finally{$('importProfile').disabled=false;}
 };
 
@@ -357,34 +406,42 @@ const spots = Array.from({length:100},(_,i)=>{
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs={}){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;}
 function renderTree(){
-  $('count').textContent=state.accepted.length;
+  const quizPractice=normalizeQuizPractice(state.quizPractice);
+  const leafCount=state.accepted.length+Object.keys(quizPractice).length;
+  $('count').textContent=leafCount;
   $('health').textContent=Math.round(state.health)+'%';
   $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   $('healthBar').style.width=state.health+'%';
   $('healthBar').style.background=state.health<30?'#a84e42':state.health<60?'#b48a38':'var(--green-700)';
   $('trunk').style.opacity=String(.28+.72*state.health/100);
   $('trunk').style.strokeWidth=String(8+11*state.health/100);
-  $('treeMessage').textContent=state.health===0?'Your tree is dormant. Complete this week’s quiz to help it recover.':state.accepted.length===0?'Your tree is ready. Add your first meaningful English entry!':state.health<35?'Your tree is weakening. Keep learning and complete the weekly quiz.':state.accepted.length<5?'Your sapling is taking root. Keep going!':state.accepted.length<15?'Your branches are spreading as your vocabulary grows.':'A flourishing canopy of English learning!';
+  $('treeMessage').textContent=state.health===0?'Your tree is resting. Complete the quiz to help it recover.':leafCount===0?'Your tree is ready. Try a quiz or add a word!':state.health<35?'Your tree is weakening. Complete the quiz to water it.':leafCount<5?'Your sapling is taking root. Keep going!':leafCount<15?'Your branches are spreading as you learn.':'Your learning tree is flourishing!';
   const bg=$('dynamicBranches'),leaves=$('leaves');bg.replaceChildren();leaves.replaceChildren();
-  const visibleStart=Math.max(0,state.accepted.length-spots.length);
-  state.accepted.slice(visibleStart).forEach((word,j)=>{
-    const i=visibleStart+j;
+  const items=state.accepted.map((word,index)=>({kind:'word',word,index}));
+  Object.entries(quizPractice).sort((a,b)=>a[1].localeCompare(b[1])||Number(a[0])-Number(b[0]))
+    .forEach(([index,day])=>items.push({kind:'quiz',index:Number(index),day}));
+  items.slice(-spots.length).forEach((item,j)=>{
+    const i=j;
     const [x,y]=spots[j], side=i%2?1:-1;
     const baseX=180+Math.sin(i*1.7)*Math.min(65,12+i*1.1);
     const baseY=308-(i%7)*9;
-    const opacity=Math.max(.1,state.health/100);
-    const width=Math.max(.8,5.6*state.health/100);
+    const vitality=Math.min(state.health/100,item.kind==='quiz'?quizLeafHealth(item.day,todayKey())/100:1);
+    const opacity=Math.max(.1,vitality);
+    const width=Math.max(.8,5.6*vitality);
     const path=svgEl('path',{d:`M ${baseX} ${baseY} Q ${(baseX+x)/2+side*8} ${(baseY+y)/2} ${x} ${y}`,class:'branch'});
     path.style.strokeWidth=width;path.style.opacity=opacity;
     bg.appendChild(path);
-    const group=svgEl('g',{id:`leaf-index-${i}`,class:'leaf','tabindex':'0',role:'button','aria-label':'View entry: '+word,'data-index':i});
-    const rx=Math.max(4,10*state.health/100),ry=Math.max(3,6.5*state.health/100);
+    const label=item.kind==='word'?'View entry: '+item.word:'Review quiz question: '+quizBank[item.index].q;
+    const id=item.kind==='word'?'leaf-index-'+item.index:'quiz-leaf-'+item.index;
+    const group=svgEl('g',{id,class:'leaf','tabindex':'0',role:'button','aria-label':label});
+    const rx=Math.max(4,10*vitality),ry=Math.max(3,6.5*vitality);
     const ellipse=svgEl('ellipse',{cx:x,cy:y,rx,ry,transform:`rotate(${i%2?32:-32} ${x} ${y})`,fill:i%4===0?'#a9c978':i%4===1?'#77ad72':i%4===2?'#5e9b65':'#8dbb7d',stroke:'#2e7042','stroke-width':1.2});
     ellipse.style.opacity=String(opacity);
     const vein=svgEl('path',{d:`M ${x-5} ${y+2} L ${x+5} ${y-2}`,stroke:'#367148','stroke-width':.8,fill:'none','pointer-events':'none'});
     group.append(ellipse,vein);
-    group.addEventListener('click',()=>showLeaf(i,group));
-    group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showLeaf(i,group);}});
+    const open=()=>item.kind==='word'?showLeaf(item.index,group):showQuizLeaf(item.index,item.day,group);
+    group.addEventListener('click',open);
+    group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
     leaves.appendChild(group);
   });
   $('entries').replaceChildren();
@@ -406,22 +463,34 @@ function showLeaf(index,group){
   const hint=document.createElement('p');hint.className='hint';hint.textContent=cached?`${cached.accept?'Accepted':'Not accepted'} · ${cached.score}% relevance · ${cached.explanation||''}`:'Saved entry. Its original review may not be available on this device.';
   detail.append(strong,text,hint);
 }
+function showQuizLeaf(index,day,group){
+  document.querySelectorAll('.leaf.selected').forEach(el=>el.classList.remove('selected'));
+  if(group)group.classList.add('selected');
+  const q=quizBank[index],detail=$('leafDetail');
+  detail.replaceChildren();
+  const title=document.createElement('strong');title.textContent='Quiz leaf';
+  const question=document.createElement('div');question.textContent=q.q;
+  const answer=document.createElement('p');answer.textContent=q.o[q.a]+' · '+q.why;
+  const hint=document.createElement('p');hint.className='hint';
+  hint.textContent=quizLeafHealth(day,todayKey())<76?'Practise this question again to refresh its leaf.':'Last practised '+day+'.';
+  detail.append(title,question,answer,hint);
+}
 const quizBank=[
 {q:'What is the capital of Türkiye?',o:['Ankara','İstanbul','İzmir','Antalya'],a:0,why:'Ankara is the capital city of Türkiye.'},
-{q:'Which nationality describes a person from Japan?',o:['Japanese','Japanish','Japanian','Japan'],a:0,why:'Japanese is the nationality adjective and demonym.'},
+{q:'A student from Japan says, “I’m ___.” Which word fits?',o:['Japanese','Korean','Thai','Chinese'],a:0,why:'Japanese describes a person from Japan.'},
 {q:'Which sentence correctly asks about ability?',o:['What languages can you speak?','What languages you can speak?','What languages do you can speak?','What languages are you can speak?'],a:0,why:'Use can + subject + base verb in this question.'},
 {q:'Complete: “They ___ from Canada.”',o:['are','is','am','be'],a:0,why:'They takes the verb form are.'},
 {q:'Which language is mainly spoken in Brazil?',o:['Portuguese','Spanish','French','Italian'],a:0,why:'Portuguese is the main language of Brazil.'},
 {q:'Which place is a famous landmark in İstanbul?',o:['Dolmabahçe Palace','Mount Fuji','Colosseum of Rome','Taj Mahal'],a:0,why:'Dolmabahçe Palace is a landmark in İstanbul.'},
 {q:'Complete: “I ___ speak Turkish and English.”',o:['can','am','is','does'],a:0,why:'Can expresses ability and is followed by a base verb.'},
 {q:'Which date is Republic Day in Türkiye?',o:['29 October','23 April','19 May','30 August'],a:0,why:'Republic Day is celebrated on 29 October.'},
-{q:'Which nationality is associated with Germany?',o:['German','Germanyan','Germish','Germanian'],a:0,why:'German is the standard nationality adjective.'},
+{q:'A student from Germany says, “I’m ___.” Which word fits?',o:['German','Dutch','Greek','Italian'],a:0,why:'German describes a person from Germany.'},
 {q:'Complete: “Where ___ you from?”',o:['are','is','am','be'],a:0,why:'The correct question is “Where are you from?”'},
 {q:'Which activity means visiting interesting places as a tourist?',o:['Sightseeing','Timetabling','Homework','Gardening'],a:0,why:'Sightseeing means visiting notable places.'},
 {q:'Which is the capital of France?',o:['Paris','Lyon','Marseille','Nice'],a:0,why:'Paris is the capital city of France.'},
 {q:'Choose the correct sentence.',o:['She can speak Korean.','She can speaks Korean.','She cans speak Korean.','She is can speak Korean.'],a:0,why:'Can is followed by the base form speak.'},
 {q:'Which celebration is on 23 April in Türkiye?',o:["National Sovereignty and Children's Day",'Victory Day','Republic Day','Democracy and National Unity Day'],a:0,why:'23 April is National Sovereignty and Children’s Day.'},
-{q:'Which adjective describes someone from Italy?',o:['Italian','Italyan','Italish','Italyish'],a:0,why:'Italian is the correct nationality adjective.'},
+{q:'Complete: “My friend is from Italy. He is ___.”',o:['Italian','French','Spanish','Greek'],a:0,why:'Italian is the nationality adjective for Italy.'},
 {q:'What is the capital of the United Kingdom?',o:['London','Manchester','Edinburgh','Cardiff'],a:0,why:'London is the capital of the United Kingdom.'},
 {q:'Which sentence introduces a person’s country of origin?',o:["I'm from Türkiye.",'I can sightseeing.','The capital are Ankara.','I from Turkish.'],a:0,why:'“I’m from…” tells where someone comes from.'},
 {q:'Which place is a famous tourist attraction in India?',o:['Taj Mahal','Galata Bridge','Eiffel Tower','Sydney Opera House'],a:0,why:'The Taj Mahal is a landmark in India.'},
@@ -430,7 +499,7 @@ const quizBank=[
 {q:'Which language is widely spoken in Mexico?',o:['Spanish','Japanese','Hindi','Norwegian'],a:0,why:'Spanish is the main language spoken in Mexico.'},
 {q:'Which sentence is grammatically correct?',o:['Can they speak English?','Do they can speak English?','Can they speaks English?','Are they can speak English?'],a:0,why:'Questions with can begin with can + subject.'},
 {q:'Which day is Victory Day in Türkiye?',o:['30 August','29 October','23 April','19 May'],a:0,why:'Victory Day is observed on 30 August.'},
-{q:'What is the nationality adjective for Canada?',o:['Canadian','Canadish','Canadan','Canadese'],a:0,why:'Canadian describes a person or thing from Canada.'},
+{q:'A student from Canada is ___.',o:['Canadian','Australian','Irish','Polish'],a:0,why:'Canadian describes a person from Canada.'},
 {q:'Which sentence correctly describes a place?',o:['The tower is famous for its view.','The tower are famous for its view.','The tower can famous for its view.','The tower famous is for its view.'],a:0,why:'A singular subject takes “is” in this sentence.'},
 {q:'Which city is the capital of Australia?',o:['Canberra','Sydney','Melbourne','Perth'],a:0,why:'Canberra is Australia’s capital, not Sydney.'},
 {q:'Which phrase is a natural way to ask about nationality?',o:['What is your nationality?','What nationality you are?','How nationality are you?','Where nationality you from?'],a:0,why:'“What is your nationality?” is the standard question.'},
@@ -439,7 +508,7 @@ const quizBank=[
 {q:'Which date is Commemoration of Atatürk, Youth and Sports Day?',o:['19 May','30 August','29 October','23 April'],a:0,why:'The day is commemorated on 19 May.'},
 {q:'Complete: “We ___ students.”',o:['are','is','am','be'],a:0,why:'We takes the verb form are.'},
 {q:'What does “native language” mean?',o:['A language learned from early childhood','A country’s capital city','A famous historical building','A tourist activity'],a:0,why:'A native language is learned naturally from early childhood.'},
-{q:'Which nationality describes a person from Spain?',o:['Spanish','Spainish','Spanian','Spanic'],a:0,why:'Spanish is the standard nationality adjective.'},
+{q:'A student from Spain is ___.',o:['Spanish','Portuguese','French','Italian'],a:0,why:'Spanish describes a person from Spain.'},
 {q:'Which activity fits a visit to the Bosphorus?',o:['Taking a boat trip','Climbing Mount Everest','Visiting the Taj Mahal','Skiing in the desert'],a:0,why:'Boat trips are a common activity on the Bosphorus.'},
 {q:'Complete: “Where is she from?” “___ from South Africa.”',o:["She's",'She are','She am','She be'],a:0,why:'“She’s” means “she is” and fits the reply.'},
 {q:'Which is a correct ability statement?',o:['I can speak Japanese.','I can to speak Japanese.','I can speaking Japanese.','I am can speak Japanese.'],a:0,why:'Use can + base verb without “to”.'},
@@ -528,7 +597,7 @@ function renderQuiz(){
   if(qstate.answered){
     const correct=qstate.selected===correctPosition;
     $('quizResult').className='result show '+(correct?'good':'bad');
-    $('quizResult').textContent=(correct?'Correct. ':'Not quite. Your answer: '+q.o[order[qstate.selected]]+'. Correct answer: '+q.o[q.a]+'. ')+q.why;
+    $('quizResult').textContent=(correct?'Correct. Your quiz leaf is fresh. ':'Not quite. Your answer: '+q.o[order[qstate.selected]]+'. Correct answer: '+q.o[q.a]+'. ')+q.why;
   }else if(qstate.unrecorded){
     $('quizResult').className='result show good';
     $('quizResult').textContent='Your previous answer was not recorded. Correct answer: '+q.o[q.a]+'. You can continue or answer again.';
@@ -542,7 +611,11 @@ function answerQuiz(selected,button){
   const q=quizBank[qs.questions[qs.index]];
   const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);
   qs.answered=true;qs.selected=selected;delete qs.unrecorded;
-  if(selected===correctPosition)qs.correct++;
+  if(selected===correctPosition){
+    qs.correct++;
+    state.quizPractice=recordQuizPractice(state.quizPractice,qs.questions[qs.index],todayKey(),quizBank.length);
+    renderTree();
+  }
   state.streakDays=recordDay(state.streakDays,todayKey());
   $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   renderQuiz();
@@ -559,6 +632,7 @@ function finishQuizDisplay(){
   $('wateringStatus').textContent=state.lastWateredWeek===week?'Watering completed for this week.':"Try another five-question set. The weekly watering reward is available until you earn it.";
   renderTree();scheduleSync();
 }
+$('retrySync').onclick=()=>syncProfile();
 $('quizNext').onclick=()=>{
   if(!state.quiz.answered&&!state.quiz.unrecorded)return;
   delete state.quiz.unrecorded;
@@ -588,7 +662,7 @@ $('submit').onclick=async()=>{
     result.className='result show '+(data.accept?'good':'bad');
     result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
     if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());state.health=Math.min(100,state.health+2);$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
-  }catch(e){result.className='result show bad';result.textContent='The checker could not complete the request. '+e.message+' Please try again.';}
+  }catch(e){result.className='result show bad';result.textContent='Could not check this entry right now. Your text is still here. Try again.';}
   finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
 };
 $('reset').onclick=async()=>{
@@ -608,7 +682,7 @@ async function loadLeaderboard(){
       const score=document.createTextNode(' · '+entry.score+' leaves');li.append(strong,score);list.appendChild(li);
     });
     $('leaderboardResult').className='result';
-  }catch(e){$('leaderboardResult').className='result show bad';$('leaderboardResult').textContent='Could not refresh the leaderboard. '+e.message;}
+  }catch(e){$('leaderboardResult').className='result show bad';$('leaderboardResult').textContent='Could not refresh the leaderboard. Try again.';}
 }
 $('refreshLeaderboard').onclick=loadLeaderboard;
 window.addEventListener('online',()=>{syncProfile();loadLeaderboard();});

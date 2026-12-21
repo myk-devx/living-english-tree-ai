@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/worker.js && node tests/worker.test.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days",
+    "check": "node --check src/worker.js && node tests/worker.test.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days && npm run test:quiz-practice && npm run test:save-status",
     "test:quiz-order": "node tests/quiz-option-order.test.mjs",
     "test:quiz-restore": "node tests/quiz-restore.test.mjs",
-    "test:learning-days": "node tests/learning-days.test.mjs"
+    "test:learning-days": "node tests/learning-days.test.mjs",
+    "test:quiz-practice": "node tests/quiz-practice.test.mjs",
+    "test:save-status": "node tests/save-status.test.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

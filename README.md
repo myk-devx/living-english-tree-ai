@@ -1,52 +1,33 @@
 # Living English Tree AI
 
-A mobile-friendly web-app prototype for Grade 9 English Unit 1: School Life. The public website, AI checker, and shared leaderboard are designed to run in Cloudflare. Visitors only need a browser. They do not need an app download, API key, or your computer to be online.
+A Grade 9 English practice prototype about School Life. Answer a five-question quiz or add a word to grow a tree. Quiz leaves can be revisited to refresh them, and a weekly quiz result can restore tree health.
 
-## Included features
+The questions use the [Türkiye Yüzyılı Maarif Modeli Grade 9 B1.1 Theme 1](https://tymm.meb.gov.tr/ingilizce-dersi/unite/533) subthemes of countries, nationalities, languages, capitals, attractions, activities and celebrations. This is an independent practice project, not an official Ministry of National Education product or an exhaustive vocabulary list.
 
-- AI relevance check for words, phrases, terms, and sentences.
-- Compact feedback: a relevance percentage and an explanation capped at 8 words.
-- Accepted entries add leaves and visible branches.
-- Tree health drops by 15 points per elapsed calendar week when the user next opens the site.
-- One short watering quiz each week; a correct answer restores 25 health points.
-- Shared top-10 leaderboard stored in Cloudflare D1.
-- Mobile-friendly layout and safe DOM text rendering.
-- Server-side Cloudflare Workers AI calls. No AI key is exposed in the browser.
+## Using the app
 
-## Resource-saving choices
+- Start a quiz and select an answer. Read the short feedback, then continue.
+- A new correct quiz answer grows a leaf. Practising it again refreshes that leaf. Quiz leaves fade after full weeks without practice.
+- Add a relevant English word or sentence to grow another leaf. Tap leaves to review them.
+- The learning streak counts consecutive days with practice. Completing a weekly quiz with at least four correct answers can water the tree once that week.
+- Progress is saved on the device and can also be saved online. Open **Share or restore progress** to copy a private code or load another profile. A person with the code can open that profile.
+- The optional leaderboard uses a nickname. Do not enter real names or other personal details.
 
-- Uses Cloudflare's small `@cf/ibm-granite/granite-4.0-h-micro` model rather than the older model ID that was in the previous prototype.
-- Sends only the entry text, with a 180-character limit.
-- Caps AI generation at 90 tokens and asks for an explanation of no more than 8 words.
-- Caches identical AI reviews at the Cloudflare edge for up to 24 hours using a one-way hash of the entry. The cache key does not contain the submitted text. Edge cache availability is best-effort, so uncached requests still work normally.
-- Keeps the latest 50 reviews in each browser so repeating a rejected entry does not call the AI again on that device.
-- Caches leaderboard reads for 30 seconds and clears the current edge cache after a score is published.
-- Uses one small D1 query to load the top 10 leaderboard entries when the leaderboard cache misses.
+## Project files
 
-Cloudflare's available models, quotas, and prices can change. Check the current Workers AI model page and usage dashboard before making the site public. The cache reduces repeat work but cannot prevent all abuse of a public endpoint.
+- `public/index.html` contains the browser interface.
+- `src/worker.js` contains the Cloudflare Worker.
+- `src/learning-days.js`, `src/quiz-progress.js` and `src/quiz-practice.js` contain progress helpers. The browser has matching small helper blocks checked by tests.
+- `schema.sql` creates only the leaderboard table. The Worker also uses a profiles table, so this file alone does not set up a fresh database.
+- `wrangler.jsonc` holds the existing Worker configuration. Do not run a migration or deploy from this draft.
+- `tests/` contains local checks.
 
-## What is and isn't shared
+## Local checks
 
-The leaderboard is shared through D1. Each student's tree entries, health, quiz status, and recent review cache are stored in that student's own browser. Switching devices or clearing browser data does not transfer that tree. This is a prototype, not an authenticated student-account system.
+Use a current Node.js version with built-in web APIs. Run `npm run check` for the repository checks. Individual focused checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-practice` and `npm run test:save-status`.
 
-The anonymous leaderboard is not cheat-proof: a visitor can submit a made-up score or use another person's nickname. Do not use it for official competition results until authentication and server-verified scoring are added. Use nicknames only, never real names, emails, school IDs, or other personal information.
+This draft is incomplete. The legacy runtime smoke test still needs an updated browser simulation. The full check has not passed. Profile synchronization, score verification and the candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
 
-## Tests
+## Before any release
 
-Run `npm run check` with Node.js installed. The checks cover Worker syntax, simulated AI accept/reject responses, short-review limits, request validation, edge-cache reuse, leaderboard operations, page-script syntax, tree growth, quiz watering, and weekly decay.
-
-**These are local automated tests with simulated AI and database bindings. They do not prove the live Cloudflare model, D1 database, or public deployment works.** Those must be checked after deployment.
-
-## Deploy to Cloudflare (first time, with a parent or teacher)
-
-1. Create a GitHub repository and upload the *contents* of this folder, preserving `public/`, `src/`, `tests/`, `schema.sql`, `wrangler.jsonc`, and `package.json`. Do not upload passwords, API keys, or account tokens.
-2. In Cloudflare, create a D1 database named `living-english-tree-leaderboard` and copy its database ID.
-3. In `wrangler.jsonc`, replace `REPLACE_WITH_YOUR_D1_DATABASE_ID` with the actual database ID. It identifies the database and is not a password.
-4. Open the new D1 database's SQL console and run the complete contents of `schema.sql`.
-5. In Workers & Pages, connect the GitHub repository or use Cloudflare's current Git deployment flow. Use `npm install` for dependencies and `npx wrangler deploy` as the deploy command, with the repository root as the project root.
-6. Confirm the Worker uses the `AI`, `DB`, and `ASSETS` bindings from `wrangler.jsonc`. The configured AI model is `@cf/ibm-granite/granite-4.0-h-micro`.
-7. Open the public `*.workers.dev` URL. Then open `<your-url>/api/health`; all four fields should be `true`.
-8. Test a relevant entry such as `Our science class starts at nine.` and an unrelated entry. Then publish a nickname score and check the same leaderboard from a second device/browser.
-9. Only share the URL after those real-world checks pass.
-
-A successful `/api/health` response only confirms that bindings exist. It does not prove that AI inference or every feature works. If a billing or plan-upgrade screen appears, pause and ask a parent/guardian before continuing.
+Review the privacy notice and the intended sharing experience with the supervising teacher. The candidate migration `0003_entry_verifications.sql` resets existing profile scores and removes a saved JSON field. Do not apply it to production. First make and verify a backup on an isolated database, rehearse the change there, review the effects on existing scores and agree on a recovery plan. Production changes require explicit approval.
