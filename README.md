@@ -12,6 +12,7 @@ The entry checker recognises a selection of official examples directly. Other wo
 - Choose answers in a five-question quiz. Getting at least four right waters the tree once per week and restores 25 health points, up to 100.
 - Watering strengthens existing leaves and branches. Quizzes do not create new leaves or branches. Tree health falls by 12 points per elapsed calendar week without watering.
 - The learning streak counts consecutive practice days. Progress is saved on the device and can also be saved online.
+- When two devices change the same profile, the app combines compatible learning progress. A conflicting reset or nickname change asks you to choose a copy. Offline progress stays on the device until it can be saved.
 - Open **Share or restore progress** to copy a private code or load another profile. A person with the code can open that profile.
 - The optional leaderboard uses a nickname. Do not enter real names or other personal details.
 
@@ -19,17 +20,18 @@ The entry checker recognises a selection of official examples directly. Other wo
 
 - `public/index.html` contains the browser interface.
 - `src/worker.js` contains the Cloudflare Worker.
-- `src/learning-days.js` and `src/quiz-progress.js` contain progress helpers. Tests check the matching browser helpers.
+- `src/learning-days.js`, `src/quiz-progress.js` and `src/learning-sync.js` contain progress helpers. Tests check the matching browser helpers.
 - `schema.sql` creates the leaderboard and profile tables used by this version of the Worker.
-- `migrations/0001_profiles.sql` adds the profile table to an older database without changing existing rows. It is a smaller migration than the candidate's 0001 and does not include the candidate's additional tables or later migrations.
+- `migrations/0001_profiles.sql` adds the profile table to an older database without changing existing rows. It is a smaller migration than the candidate's `0001` and does not include the candidate's additional tables or later migrations.
+- `migrations/0002_profile_revisions.sql` adds a revision column for detecting simultaneous saves. It runs once after 0001. A fresh `schema.sql` already includes this column.
 - `wrangler.jsonc` holds the existing Worker configuration. Do not run a migration or deploy from this draft.
 - `tests/` contains local checks.
 
 ## Local checks
 
-Use Node.js with built-in web APIs and SQLite. The functional checks were run with Node.js v26.13.1. Run `npm run test:functional` for learning, interface and local database checks. Individual checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering`, `npm run test:save-status`, `npm run test:curriculum` and `npm run test:database`.
+Use Node.js with built-in web APIs and SQLite. The functional checks were run with Node.js v26.13.1. Run `npm run test:functional` for learning, interface, synchronization and local database checks. Individual checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering`, `npm run test:save-status`, `npm run test:curriculum`, `npm run test:database` and `npm run test:sync`.
 
-The UI smoke test uses a simulated browser and services, including a week change while the page stays open. Curriculum relevance tests use a mocked AI response. Database checks use in-memory SQLite. Full release validation remains outstanding. Profile synchronization, score verification and the remaining candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
+The UI smoke test uses a simulated browser and services, including a week change while the page stays open. Curriculum relevance tests use a mocked AI response. Database checks use in-memory SQLite. Synchronization tests use a simulated browser and the local Worker with SQLite, covering simultaneous saves, offline reloads and reset conflicts. Full release validation remains outstanding. Score verification and the remaining candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
 
 ## Before any release
 

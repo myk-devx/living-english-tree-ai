@@ -113,6 +113,11 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
     <p class="hint">Without quizzes, leaves and branches weaken over time. Complete the weekly quiz to water them.</p>
     <p class="hint" id="saveStatus" aria-live="polite">Saving progress on this device…</p>
     <button id="retrySync" class="secondary small" hidden>Retry saving online</button>
+    <div id="syncConflict" class="leaf-detail" hidden>
+      <strong>Two copies need your attention</strong>
+      <p>Your device and online copies changed separately. Choose which one to keep, or combine progress when available.</p>
+      <div class="row"><button id="keepLocal" class="secondary">Keep this device</button><button id="keepOnline" class="secondary">Use online copy</button><button id="combineProgress" class="secondary">Combine progress</button></div>
+    </div>
     <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">New words and sentences grow leaves here.</span></div>
     <h3>Recent entries</h3><div class="entries" id="entries"></div>
   </section>
@@ -224,11 +229,82 @@ function streakFromDays(days, today) {
   return count;
 }
 // LEARNING-DAYS-END
+
+// LEARNING-SYNC-START
+function learningSnapshot(value) {
+  const state = value && typeof value === 'object' ? value : {};
+  const q = state.quiz && typeof state.quiz === 'object' ? state.quiz : {};
+  const quiz = {
+    week: typeof q.week === 'string' ? q.week : '',
+    questions: Array.isArray(q.questions) ? q.questions.slice(0, 5) : [],
+    index: Number.isInteger(q.index) ? q.index : 0,
+    correct: Number.isFinite(q.correct) ? q.correct : 0,
+    answered: q.answered === true,
+    finished: q.finished === true,
+    selected: Number.isInteger(q.selected) ? q.selected : null
+  };
+  if (q.unrecorded === true) quiz.unrecorded = true;
+  return {
+    accepted: Array.isArray(state.accepted) ? [...state.accepted] : [],
+    streakDays: normalizeDays(state.streakDays),
+    health: Number.isFinite(state.health) ? state.health : 100,
+    lastWateredWeek: typeof state.lastWateredWeek === 'string' ? state.lastWateredWeek : '',
+    lastDecayWeek: typeof state.lastDecayWeek === 'string' ? state.lastDecayWeek : '',
+    resetMarker: typeof state.resetMarker === 'string' ? state.resetMarker : '',
+    quiz
+  };
+}
+
+function sameLearningProgress(a, b) {
+  return JSON.stringify(learningSnapshot(a)) === JSON.stringify(learningSnapshot(b));
+}
+
+function mergeLearningProgress(base, local, remote) {
+  const l = learningSnapshot(local), r = learningSnapshot(remote);
+  if (sameLearningProgress(l, r)) return { state: r };
+  if (!base) return { conflict: true };
+  const b = learningSnapshot(base);
+  if (sameLearningProgress(l, b)) return { state: r };
+  if (sameLearningProgress(r, b)) return { state: l };
+  if (l.resetMarker !== r.resetMarker) return { conflict: true };
+
+  const accepted = [], seen = new Set();
+  for (const entry of [...r.accepted, ...l.accepted]) {
+    const key = entry.toLocaleLowerCase('en-US');
+    if (!seen.has(key)) { seen.add(key); accepted.push(entry); }
+  }
+  if (accepted.length > 1000) return { conflict: true };
+
+  const laterDecay = l.lastDecayWeek > r.lastDecayWeek ? l : r;
+  const health = l.lastDecayWeek === r.lastDecayWeek ? Math.max(l.health, r.health) : laterDecay.health;
+  const rank = q => (q.finished ? 100 : 0) + q.index * 3 + (q.answered ? 1 : 0);
+  const quiz = l.quiz.week !== r.quiz.week
+    ? (l.quiz.week > r.quiz.week ? l.quiz : r.quiz)
+    : (rank(l.quiz) > rank(r.quiz) ? l.quiz : r.quiz);
+  return { state: {
+    accepted,
+    streakDays: normalizeDays([...l.streakDays, ...r.streakDays]),
+    health,
+    lastWateredWeek: l.lastWateredWeek > r.lastWateredWeek ? l.lastWateredWeek : r.lastWateredWeek,
+    lastDecayWeek: laterDecay.lastDecayWeek,
+    resetMarker: l.resetMarker,
+    quiz: { ...quiz, questions: [...quiz.questions] }
+  } };
+}
+
+function mergeProfileNickname(base, local, remote) {
+  if (local === remote) return { value: remote };
+  if (base == null) return { conflict: true };
+  if (local === base) return { value: remote };
+  if (remote === base) return { value: local };
+  return { conflict: true };
+}
+// LEARNING-SYNC-END
 function todayKey(){
   const now=new Date();
   return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 }
-function emptyState(){ return {accepted:[],streakDays:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
+function emptyState(){ return {accepted:[],streakDays:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),resetMarker:'',reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
 let profileId = '';
 let nickname = '';
 let state = emptyState();
@@ -237,6 +313,11 @@ let isSyncing = false;
 let pendingSync = false;
 let lastLocalSaveOk = false;
 let displayedWeek = weekKey();
+let profileLoading = true;
+let syncRevision = null;
+let syncBase = null;
+let syncBaseNickname = null;
+let syncConflict = null;
 
 function sanitizeState(value){
   const clean = emptyState();
@@ -246,6 +327,7 @@ function sanitizeState(value){
   clean.health = Number.isFinite(Number(value.health)) ? Math.max(0,Math.min(100,Number(value.health))) : 100;
   clean.lastWateredWeek = typeof value.lastWateredWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastWateredWeek) ? value.lastWateredWeek : '';
   clean.lastDecayWeek = typeof value.lastDecayWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDecayWeek) ? value.lastDecayWeek : weekKey();
+  clean.resetMarker = typeof value.resetMarker==='string' ? value.resetMarker.slice(0,80) : '';
   clean.reviews = value.reviews && typeof value.reviews==='object' && !Array.isArray(value.reviews) ? value.reviews : {};
   for (const k of Object.keys(clean.reviews).slice(0,Math.max(0,Object.keys(clean.reviews).length-50))) delete clean.reviews[k];
   if (value.quiz && typeof value.quiz==='object') {
@@ -259,9 +341,9 @@ function sanitizeState(value){
 }
 function saveLocal(){
   try {
-    localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state}));
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state,sync:{revision:syncRevision,base:syncBase,nickname:syncBaseNickname}}));
     lastLocalSaveOk=true;
-    $('saveStatus').textContent='Progress saved on this device.';
+    $('saveStatus').textContent=syncConflict?'Your device and online copies need a choice. Your device copy is kept.':'Progress saved on this device.';
   } catch {
     lastLocalSaveOk=false;
     $('saveStatus').textContent='This device could not save progress. Keep this page open.';
@@ -281,95 +363,179 @@ function refreshLearningWeek(){
   scheduleSync();
   return true;
 }
-async function apiProfile(method='GET'){
-  if(method==='GET'){
-    const res=await fetch('/api/profile?id='+encodeURIComponent(profileId),{cache:'no-store'});
-    const data=await res.json();
-    if(!res.ok) throw new Error(data.error||'Could not load this profile.');
-    return data.profile;
-  }
-  const res=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({id:profileId,nickname,state})});
+async function apiProfile(method='GET', payload=null){
+  const res=method==='GET'
+    ? await fetch('/api/profile?id='+encodeURIComponent(payload?.id||profileId),{cache:'no-store'})
+    : await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(payload)});
   const data=await res.json();
-  if(!res.ok) throw new Error(data.error||'Could not save this profile.');
+  if(!res.ok){const error=new Error(data.error||'Could not save or load this profile.');error.status=res.status;throw error;}
   return data.profile;
+}
+function checkRemoteProfile(remote){
+  if(!remote || !Number.isSafeInteger(remote.revision) || remote.revision<0 || !remote.state || typeof remote.nickname!=='string'){
+    throw new Error('The online profile format is not ready. Your device copy was kept.');
+  }
+}
+function showSyncConflict(remote){
+  syncConflict=remote;
+  $('syncConflict').hidden=false;
+  const local=learningSnapshot(state), online=learningSnapshot(remote.state);
+  $('combineProgress').hidden=local.resetMarker!==online.resetMarker || !!mergeLearningProgress({},local,online).conflict;
+  $('saveStatus').textContent='Your device and online copies need a choice. Your device copy is kept.';
+  $('retrySync').hidden=true;
+}
+function reconcileRemote(remote){
+  checkRemoteProfile(remote);
+  const merged=mergeLearningProgress(syncBase,state,remote.state);
+  const name=mergeProfileNickname(syncBaseNickname,nickname,remote.nickname);
+  if(merged.conflict||name.conflict){showSyncConflict(remote);return false;}
+  state=sanitizeState({...merged.state,reviews:state.reviews});
+  nickname=name.value;
+  syncRevision=remote.revision;
+  syncBase=learningSnapshot(remote.state);
+  syncBaseNickname=remote.nickname;
+  return true;
 }
 function scheduleSync(){
   saveLocal();
-  if(!profileId) return;
+  if(!profileId||profileLoading||syncConflict)return;
+  if(syncBase && sameLearningProgress(state,syncBase) && nickname===syncBaseNickname)return;
   pendingSync=true;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(syncProfile,650);
 }
 async function syncProfile(){
+  if(!profileId||profileLoading||syncConflict)return;
   if(isSyncing){pendingSync=true;return;}
-  if(!profileId)return;
   isSyncing=true;pendingSync=false;
+  const payload={id:profileId,nickname,state:JSON.parse(JSON.stringify(state)),revision:syncRevision};
   try{
-    await apiProfile('POST');
+    const remote=await apiProfile('POST',payload);
+    checkRemoteProfile(remote);
+    syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;
+    pendingSync=!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname;
+    saveLocal();
     $('saveStatus').textContent=pendingSync?'Saving your latest progress…':'Progress saved online.';
     $('retrySync').hidden=true;
-    $('profileResult').className='result show good';
-    $('profileResult').textContent='Profile synced. Your latest progress is saved online.';
-  }catch(e){
-    $('saveStatus').textContent=lastLocalSaveOk?'Online saving failed. Your progress is on this device.':'Online saving failed. Keep this page open.';
-    $('retrySync').hidden=false;
-    $('profileResult').className='result show bad';
-    $('profileResult').textContent='Online saving failed. Try again.';
+  }catch(error){
+    if(error.status===409){
+      try{
+        const remote=await apiProfile('GET');
+        if(reconcileRemote(remote)){
+          applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();pendingSync=true;
+        }else pendingSync=false;
+      }catch{
+        pendingSync=false;
+        $('saveStatus').textContent='Could not reconcile the online copy. Your device copy is kept.';
+        $('retrySync').hidden=false;
+      }
+    }else{
+      $('saveStatus').textContent=lastLocalSaveOk?'Online saving failed. Your progress is on this device.':'Online saving failed. Keep this page open.';
+      $('retrySync').hidden=false;
+    }
   }finally{
     isSyncing=false;
-    if(pendingSync) syncTimer=setTimeout(syncProfile,500);
+    if(pendingSync&&!syncConflict)syncTimer=setTimeout(syncProfile,500);
   }
+}
+async function refreshOnlineProfile(){
+  if(!profileId||profileLoading||isSyncing||syncConflict)return;
+  isSyncing=true;pendingSync=false;
+  try{
+    const remote=await apiProfile('GET');checkRemoteProfile(remote);
+    if(remote.revision!==syncRevision && reconcileRemote(remote)){
+      applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();
+      pendingSync=!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname;
+      saveLocal();
+      if(!pendingSync)$('saveStatus').textContent='Progress updated from online.';
+    }
+    if(!syncConflict && (!syncBase||!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname))pendingSync=true;
+  }catch{/* The local copy remains available while offline. */}
+  finally{
+    isSyncing=false;
+    if(pendingSync&&!syncConflict)syncTimer=setTimeout(syncProfile,500);
+  }
+}
+function refreshLearningSession(){
+  refreshLearningWeek();
+  void refreshOnlineProfile();
 }
 function setProfileLabel(){ $('profileId').textContent=profileId || 'Profile ID unavailable'; $('nickname').value=nickname; }
 function setMessage(text,kind='good'){const el=$('profileResult');el.className='result show '+kind;el.textContent=text;}
+function canSwitchProfile(){
+  if(profileLoading||isSyncing||syncConflict||!syncBase||!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname){
+    setMessage('Save or resolve this profile’s progress before switching profiles.','bad');return false;
+  }
+  return true;
+}
 async function createNewProfile(){
-  profileId=makeProfileId();nickname=makeNickname();state=emptyState();
-  setProfileLabel();renderTree();setupQuiz(true);saveLocal();
-  try{await apiProfile('POST');setMessage('New profile created and saved online. Keep your Profile ID private.');}
-  catch(e){setMessage('Your profile is saved on this device. Online sync failed. Try again.','bad');}
-  loadLeaderboard();
+  if(!canSwitchProfile())return;
+  profileLoading=true;clearTimeout(syncTimer);pendingSync=false;
+  try{
+    profileId=makeProfileId();nickname=makeNickname();state=emptyState();
+    syncRevision=null;syncBase=null;syncBaseNickname=null;syncConflict=null;
+    setProfileLabel();renderTree();setupQuiz(true);saveLocal();
+  }finally{profileLoading=false;}
+  await syncProfile();loadLeaderboard();
 }
 async function loadProfile(id){
   const normalized=String(id||'').trim();
-  if(!/^[a-f0-9-]{32,36}$/i.test(normalized)) throw new Error('That does not look like a valid Profile ID.');
-  const oldId=profileId;
-  profileId=normalized;
+  if(!/^[a-f0-9-]{32,36}$/i.test(normalized))throw new Error('That does not look like a valid Profile ID.');
+  if(!canSwitchProfile())throw new Error('Save or resolve your current profile first.');
+  profileLoading=true;clearTimeout(syncTimer);pendingSync=false;
   try{
-    const remote=await apiProfile('GET');
-    nickname=typeof remote.nickname==='string' && remote.nickname ? remote.nickname : makeNickname();
-    state=sanitizeState(remote.state);
-    applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(false);saveLocal();loadLeaderboard();
-    setMessage('Profile loaded. This device is now connected to that Profile ID.');
-  }catch(e){profileId=oldId;throw e;}
+    const remote=await apiProfile('GET',{id:normalized});checkRemoteProfile(remote);
+    profileId=normalized;nickname=remote.nickname;state=sanitizeState(remote.state);
+    syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;syncConflict=null;
+    applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();saveLocal();loadLeaderboard();
+    setMessage('Profile loaded on this device.');
+  }finally{profileLoading=false;scheduleSync();}
 }
 async function initializeProfile(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
-    if(saved && typeof saved.profileId==='string' && /^[a-f0-9-]{32,36}$/i.test(saved.profileId)){
-      profileId=saved.profileId;
-      nickname=typeof saved.nickname==='string' && saved.nickname ? saved.nickname : makeNickname();
-      state=sanitizeState(saved.state);
-      applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(false);
-      try{
-        const remote=await apiProfile('GET');
-        // Prefer server copy on reload so another device's latest progress appears.
-        nickname=remote.nickname||nickname;state=sanitizeState(remote.state);applyWeeklyDecay();
-        setProfileLabel();renderTree();setupQuiz(false);saveLocal();
-      }catch{ await apiProfile('POST').catch(()=>{}); }
-      return;
+  let saved=null,legacy=null;
+  try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch{}
+  const hasProfile=saved && typeof saved.profileId==='string' && /^[a-f0-9-]{32,36}$/i.test(saved.profileId);
+  if(hasProfile){
+    profileId=saved.profileId;
+    nickname=typeof saved.nickname==='string'&&saved.nickname?saved.nickname:makeNickname();
+    state=sanitizeState(saved.state);
+    if(saved.sync && Number.isSafeInteger(saved.sync.revision) && saved.sync.revision>=0 && saved.sync.base){
+      syncRevision=saved.sync.revision;syncBase=learningSnapshot(saved.sync.base);
+      syncBaseNickname=typeof saved.sync.nickname==='string'?saved.sync.nickname:null;
     }
-    // One-time migration from the previous local-only prototype.
-    const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
-    profileId=makeProfileId();nickname=makeNickname();
-    if(legacy && typeof legacy==='object') state=sanitizeState(legacy);
-    applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(true);saveLocal();
-    await apiProfile('POST').catch(()=>{});
-  }catch{
-    profileId=makeProfileId();nickname=makeNickname();state=emptyState();
-    setProfileLabel();renderTree();setupQuiz(true);saveLocal();
-    await apiProfile('POST').catch(()=>{});
+  }else{
+    try{legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');}catch{}
+    profileId=makeProfileId();nickname=makeNickname();state=legacy?sanitizeState(legacy):emptyState();
   }
+  setProfileLabel();renderTree();
+  if(hasProfile){
+    try{const remote=await apiProfile('GET');reconcileRemote(remote);}
+    catch{/* Keep the device copy until the online service is available. */}
+  }
+  applyWeeklyDecay();setupQuiz(false);renderTree();
+  profileLoading=false;
+  if(!syncConflict)scheduleSync();
 }
+function resolveSyncConflict(choice){
+  if(!syncConflict)return;
+  const remote=syncConflict;
+  const message=choice==='online'?'Use the online copy? Unsynced changes on this device will be replaced.':choice==='combine'?'Combine progress from both copies and use the online nickname?':'Keep this device? Its progress will replace the online copy.';
+  if(!confirm(message))return;
+  if(choice==='combine'){
+    const local=learningSnapshot(state), online=learningSnapshot(remote.state);
+    if(local.resetMarker!==online.resetMarker)return;
+    const merged=mergeLearningProgress({},local,online);
+    if(merged.conflict)return;
+    state=sanitizeState({...merged.state,reviews:state.reviews});nickname=remote.nickname;
+  }
+  syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;
+  if(choice==='online'){state=sanitizeState(remote.state);nickname=remote.nickname;}
+  syncConflict=null;$('syncConflict').hidden=true;
+  applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();scheduleSync();
+}
+$('keepLocal').onclick=()=>resolveSyncConflict('local');
+$('keepOnline').onclick=()=>resolveSyncConflict('online');
+$('combineProgress').onclick=()=>resolveSyncConflict('combine');
 $('nickname').addEventListener('change',()=>{
   const value=$('nickname').value.trim();
   if(!/^[a-zA-Z0-9 _-]{2,20}$/.test(value)){
@@ -654,7 +820,8 @@ $('submit').onclick=async()=>{
 };
 $('reset').onclick=async()=>{
   if(!confirm('Reset this profile’s tree progress? This change will sync to every device using the same Profile ID.'))return;
-  state=emptyState();renderTree();setupQuiz(true);scheduleSync();
+  state=emptyState();state.resetMarker=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  renderTree();setupQuiz(true);scheduleSync();
   $('result').className='result';$('quizResult').className='result';
 };
 async function loadLeaderboard(){
@@ -679,8 +846,8 @@ window.addEventListener('pagehide',()=>{saveLocal();});
   refreshLearningWeek();
   renderTree();
   loadLeaderboard();
-  window.addEventListener('focus',refreshLearningWeek);
-  setInterval(refreshLearningWeek,60000);
+  window.addEventListener('focus',refreshLearningSession);
+  setInterval(refreshLearningSession,60000);
   // Refresh shared scores in the background, without requiring a button press.
   setInterval(loadLeaderboard,10000);
 })();

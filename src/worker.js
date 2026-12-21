@@ -443,6 +443,7 @@ function sanitizeRemoteState(value) {
     health,
     lastWateredWeek,
     lastDecayWeek,
+    resetMarker: typeof value.resetMarker === 'string' ? value.resetMarker.slice(0, 80) : '',
     quiz
   };
 }
@@ -681,7 +682,7 @@ export default {
 
       try {
         const row = await env.DB.prepare(
-          "SELECT profile_id, nickname, state_json, updated_at " +
+          "SELECT profile_id, nickname, state_json, revision, updated_at " +
           "FROM profiles WHERE profile_id = ?1"
         )
           .bind(id)
@@ -710,6 +711,7 @@ export default {
             id: row.profile_id,
             nickname: row.nickname,
             state,
+            revision: row.revision,
             updatedAt: row.updated_at
           }
         });
@@ -820,26 +822,26 @@ export default {
         );
       }
 
+      const revision = body.revision;
+      if (revision !== null && (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER)) {
+        return json({ error: 'Refresh the app before saving this profile.' }, 409);
+      }
+
       try {
         const stateJson = JSON.stringify(state);
-
-        await env.DB.prepare(
-          "INSERT INTO profiles " +
-          "(profile_id, nickname, score, state_json, updated_at) " +
-          "VALUES (?1, ?2, ?3, ?4, CURRENT_TIMESTAMP) " +
-          "ON CONFLICT(profile_id) DO UPDATE SET " +
-          "nickname = excluded.nickname, " +
-          "score = excluded.score, " +
-          "state_json = excluded.state_json, " +
-          "updated_at = CURRENT_TIMESTAMP"
-        )
-          .bind(
-            id,
-            nickname,
-            state.accepted.length,
-            stateJson
-          )
+        const statement = revision === null
+          ? "INSERT INTO profiles (profile_id, nickname, score, state_json, revision, updated_at) " +
+            "VALUES (?1, ?2, ?3, ?4, 1, CURRENT_TIMESTAMP) ON CONFLICT(profile_id) DO NOTHING"
+          : "UPDATE profiles SET nickname = ?2, score = ?3, state_json = ?4, " +
+            "revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?1 AND revision = ?5";
+        const result = await env.DB.prepare(statement)
+          .bind(...(revision === null
+            ? [id, nickname, state.accepted.length, stateJson]
+            : [id, nickname, state.accepted.length, stateJson, revision]))
           .run();
+        if (result.meta?.changes !== 1) {
+          return json({ error: 'This profile changed on another device. Refresh the online copy before saving.' }, 409);
+        }
 
         return json({
           ok: true,
@@ -847,6 +849,7 @@ export default {
             id,
             nickname,
             state,
+            revision: revision === null ? 1 : revision + 1,
             score: state.accepted.length
           }
         });
