@@ -14,6 +14,12 @@ assert.equal(app.get('entry').value, '');
 assert.ok(app.get('leaderboardList').children.length > 0);
 assert.match(app.get('leaderboardList').children[0].textContent, /GreenOwl7/);
 
+const callsBeforeDuplicate = app.aiCalls();
+app.get('entry').value = 'Our science class starts at nine';
+await app.get('submit').onclick();
+assert.match(app.get('result').textContent, /already on your tree/);
+assert.equal(app.aiCalls(), callsBeforeDuplicate, 'A punctuation-only duplicate needs no new review');
+
 app.get('entry').value = 'The moon is made of cheese.';
 await app.get('submit').onclick();
 assert.equal(app.aiCalls(), 2, 'A new rejected entry should be checked once');

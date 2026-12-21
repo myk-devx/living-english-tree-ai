@@ -1,5 +1,6 @@
 import { normalizeQuizProgress } from "./quiz-progress.js";
 import { normalizeDays } from "./learning-days.js";
+import { normalizeLearningEntry as normalizeEntry } from "./learning-entries.js";
 
 const json = (body, status = 200) =>
   Response.json(body, {
@@ -314,18 +315,6 @@ const SUPPLEMENTARY_VOCABULARY = [
   "traditional celebration", "national celebration"
 ];
 
-const normalizeEntry = value =>
-  value
-    .normalize("NFKC")
-    .toLocaleLowerCase("en-US")
-    .replace(/ı/g, "i")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[’‘]/g, "'")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^(a|an|the)\s+/i, "");
 
 const officialVocabularySet = new Set(
   TYMM_TARGET_EXAMPLES.map(normalizeEntry)

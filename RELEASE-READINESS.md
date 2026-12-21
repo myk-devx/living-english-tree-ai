@@ -9,6 +9,8 @@ This branch is a draft. No production deployment or database migration has been 
 - The fresh schema and additive `0001_profiles.sql` include the profile table used by the current Worker.
 - `0002_profile_revisions.sql` adds a revision column for coordinating saves. Compatible progress can be combined. Conflicting resets or nicknames require a choice.
 - `npm run test:functional` covers the interface, quiz, curriculum, synchronization and local SQLite schema checks. Browser and AI behavior are simulated. Synchronization checks use the local Worker with SQLite.
+- A real browser was also used with a local Worker, in-memory SQLite and simulated AI. Adding an entry grew one leaf and branch, a five-answer quiz watered the tree without adding growth, and the saved quiz returned after reload.
+- Wrangler 4.176.2 ran the Worker and D1 locally. The local smoke check passed for the page, an official example, profile revisions and leaderboard loading. Both additive migrations ran on a separate local D1 database. A fictional existing profile and leaderboard score were preserved in a separate rehearsal.
 
 ## Remaining release decisions
 

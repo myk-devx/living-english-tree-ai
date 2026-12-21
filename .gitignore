@@ -1,0 +1,6 @@
+node_modules/
+.wrangler/
+.local-test-config/
+.local-test-state/
+.local-migration-test-state/
+.local-preservation-test-state/

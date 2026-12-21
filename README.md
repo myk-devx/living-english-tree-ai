@@ -20,7 +20,7 @@ The entry checker recognises a selection of official examples directly. Other wo
 
 - `public/index.html` contains the browser interface.
 - `src/worker.js` contains the Cloudflare Worker.
-- `src/learning-days.js`, `src/quiz-progress.js` and `src/learning-sync.js` contain progress helpers. Tests check the matching browser helpers.
+- `src/learning-days.js`, `src/quiz-progress.js`, `src/learning-sync.js` and `src/learning-entries.js` contain learning helpers. Tests check the matching browser helpers.
 - `schema.sql` creates the leaderboard and profile tables used by this version of the Worker.
 - `migrations/0001_profiles.sql` adds the profile table to an older database without changing existing rows. It is a smaller migration than the candidate's `0001` and does not include the candidate's additional tables or later migrations.
 - `migrations/0002_profile_revisions.sql` adds a revision column for detecting simultaneous saves. It runs once after 0001. A fresh `schema.sql` already includes this column.
@@ -28,6 +28,19 @@ The entry checker recognises a selection of official examples directly. Other wo
 - `tests/` contains local checks.
 
 ## Local checks
+
+To try the app locally, run `npm run preview:local` and open the address printed in the terminal. Press Ctrl+C to stop. This preview uses an in-memory database and simulated AI that accepts every reviewed entry. Its data disappears when the preview stops. Do not enter personal information.
+
+Run `npm run test:entries` to check how the app handles spelling accents, punctuation and repeated entries.
+
+For a Cloudflare local-runtime check, install the development dependencies with `npm install`. The following commands use the dummy database in `wrangler.local-test.jsonc` and the local runtime only.
+
+```sh
+npx wrangler d1 execute local-test-only --local --config wrangler.local-test.jsonc --file schema.sql --persist-to .local-test-state
+npx wrangler dev --local --config wrangler.local-test.jsonc --persist-to .local-test-state --ip 127.0.0.1 --port 8787
+```
+
+With the local Worker running, use another terminal for `npm run test:wrangler-local -- http://127.0.0.1:8787`. This writes fictional test data to the local database. The test configuration has no AI binding. Stop the local server with Ctrl+C.
 
 Use Node.js with built-in web APIs and SQLite. The functional checks were run with Node.js v26.13.1. Run `npm run test:functional` for learning, interface, synchronization and local database checks. Individual checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering`, `npm run test:save-status`, `npm run test:curriculum`, `npm run test:database` and `npm run test:sync`.
 

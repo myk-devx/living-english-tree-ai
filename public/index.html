@@ -230,6 +230,22 @@ function streakFromDays(days, today) {
 }
 // LEARNING-DAYS-END
 
+// ENTRY-NORMALIZATION-START
+function normalizeLearningEntry(value) {
+  if (typeof value !== 'string') return '';
+  return value.normalize('NFKC')
+    .toLocaleLowerCase('en-US')
+    .replace(/ı/g, 'i')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’‘]/g, "'")
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(a|an|the)\s+/i, '');
+}
+// ENTRY-NORMALIZATION-END
+
 // LEARNING-SYNC-START
 function learningSnapshot(value) {
   const state = value && typeof value === 'object' ? value : {};
@@ -802,7 +818,9 @@ $('submit').onclick=async()=>{
   const value=$('entry').value.trim(),button=$('submit'),result=$('result');
   if(!value){result.className='result show bad';result.textContent='Write a word, phrase or sentence first.';return;}
   if(value.length>180){result.className='result show bad';result.textContent='Keep each entry to 180 characters or fewer.';return;}
-  if(state.accepted.some(x=>x.toLocaleLowerCase('en-US')===value.toLocaleLowerCase('en-US'))){result.className='result show bad';result.textContent='That entry is already on your tree. Try a new one.';return;}
+  const entryKey=normalizeLearningEntry(value);
+  if(!entryKey){result.className='result show bad';result.textContent='Enter a meaningful word, phrase or sentence.';return;}
+  if(state.accepted.some(x=>normalizeLearningEntry(x)===entryKey)){result.className='result show bad';result.textContent='That entry is already on your tree. Try a new one.';return;}
   button.disabled=true;button.textContent='Checking entry…';result.className='result show';result.textContent='Checking curriculum relevance…';
   try{
     const key=value.toLocaleLowerCase('en-US');let data=state.reviews[key];
