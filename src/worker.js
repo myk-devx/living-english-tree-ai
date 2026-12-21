@@ -1,4 +1,3 @@
-import { normalizeQuizPractice } from "./quiz-practice.js";
 import { normalizeQuizProgress } from "./quiz-progress.js";
 import { normalizeDays } from "./learning-days.js";
 
@@ -449,7 +448,6 @@ function sanitizeRemoteState(value) {
   return {
     accepted: value.accepted,
     streakDays: normalizeDays(value.streakDays),
-    quizPractice: normalizeQuizPractice(value.quizPractice),
     health,
     lastWateredWeek,
     lastDecayWeek,

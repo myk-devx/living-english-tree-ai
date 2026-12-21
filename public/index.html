@@ -34,6 +34,11 @@ svg{display:block;width:100%;height:100%;overflow:visible}
 .leaf{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .2s,filter .2s;outline:none}
 .leaf:hover,.leaf:focus{filter:drop-shadow(0 0 4px #c6a452);transform:scale(1.12)}
 .leaf.selected{stroke:#9b752d!important;stroke-width:3!important;filter:drop-shadow(0 0 4px #c6a452)}
+.water-drop{fill:#58b5df;stroke:#fff;stroke-width:.7;opacity:0}
+#treeSvg.watering .water-drop{animation:water-fall 1.2s ease-in var(--delay,0s) both}
+#treeSvg.watering #trunk,#treeSvg.watering #dynamicBranches,#treeSvg.watering #leaves{animation:tree-water-glow 1.6s ease}
+@keyframes water-fall{0%{transform:translateY(-18px);opacity:0}18%{opacity:1}75%{opacity:.8}100%{transform:translateY(75px);opacity:0}}
+@keyframes tree-water-glow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 5px #66b994)}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .stat{border:1px solid var(--border);background:var(--green-100);border-radius:12px;padding:10px 11px}
 .stat span{display:block;color:var(--muted);font-size:.74rem}
@@ -69,42 +74,51 @@ button.small{font-size:.8rem;padding:7px 10px}
 ol{padding-left:25px;margin:8px 0 0}li{padding:3px 0}
 footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px}
 @media(max-width:760px){main{grid-template-columns:1fr;margin-top:14px;padding:0 11px;gap:12px}.tree-panel{grid-row:auto}.panel{padding:15px;border-radius:15px}.tree-wrap{max-width:410px}.header-inner{align-items:flex-start}.brand-mark{width:44px;height:44px;border-radius:12px;font-size:24px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:.95rem}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#treeSvg.watering .water-drop,#treeSvg.watering #trunk,#treeSvg.watering #dynamicBranches,#treeSvg.watering #leaves{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="header-inner">
     <div class="brand-mark" aria-hidden="true">🌿</div>
-    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>Grow your tree as you practise English about School Life.</p><a class="start-link" href="#practice">Start a quiz</a></div>
+    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>Add words to grow your tree. Complete quizzes to water it.</p><a class="start-link" href="#practice">Start a quiz</a></div>
   </div>
 </header>
 <main>
   <section class="panel tree-panel">
-    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Tap a leaf to revisit a word or quiz question.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
+    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Tap a leaf to revisit its word or sentence.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
     <div class="tree-wrap">
       <svg id="treeSvg" viewBox="0 0 360 360" role="img" aria-label="Interactive learning tree. Select a leaf to view its vocabulary entry.">
         <ellipse cx="180" cy="326" rx="112" ry="13" fill="#e3eadc"/>
         <path id="trunk" class="trunk" d="M180 322 C170 276 190 236 180 194 C174 166 148 151 125 126 M180 255 C209 224 231 204 247 168 M180 218 C148 199 125 186 104 160 M180 197 C201 173 208 149 211 121"/>
         <g id="dynamicBranches"></g><g id="leaves"></g>
+        <g class="water-drops" aria-hidden="true" pointer-events="none">
+          <circle class="water-drop" cx="88" cy="60" r="3" style="--delay:0s"/>
+          <circle class="water-drop" cx="120" cy="48" r="3" style="--delay:.18s"/>
+          <circle class="water-drop" cx="153" cy="65" r="3" style="--delay:.08s"/>
+          <circle class="water-drop" cx="183" cy="42" r="3" style="--delay:.25s"/>
+          <circle class="water-drop" cx="214" cy="59" r="3" style="--delay:.12s"/>
+          <circle class="water-drop" cx="246" cy="49" r="3" style="--delay:.3s"/>
+          <circle class="water-drop" cx="273" cy="67" r="3" style="--delay:.16s"/>
+        </g>
       </svg>
     </div>
     <div class="stats">
-      <div class="stat"><span>Learning leaves</span><strong id="count">0</strong></div>
+      <div class="stat"><span>Entries added</span><strong id="count">0</strong></div>
       <div class="stat"><span>Tree health</span><strong id="health">100%</strong></div>
       <div class="stat"><span>Learning streak</span><strong id="streak">0</strong></div>
     </div>
     <div class="progress-track" aria-label="Tree health"><div class="progress-bar" id="healthBar"></div></div>
     <p class="hint" id="treeMessage" aria-live="polite">Your tree is ready. Try a quiz or add a word!</p>
-    <p class="hint">Quiz leaves fade after a week without practice. Answer the question again to refresh them.</p>
+    <p class="hint">Without quizzes, leaves and branches weaken over time. Complete the weekly quiz to water them.</p>
     <p class="hint" id="saveStatus" aria-live="polite">Saving progress on this device…</p>
     <button id="retrySync" class="secondary small" hidden>Retry saving online</button>
-    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">Correct quiz answers and new words grow leaves here.</span></div>
+    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">New words and sentences grow leaves here.</span></div>
     <h3>Recent entries</h3><div class="entries" id="entries"></div>
   </section>
 
   <section class="panel" id="practice">
-    <div class="panel-head"><div><h2>Weekly quiz</h2><p class="kicker">Answer five questions. Correct answers grow or refresh leaves.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
+    <div class="panel-head"><div><h2>Weekly quiz</h2><p class="kicker">Choose an answer for each of five questions. Get four right to water your tree.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
     <p id="quizProgress">Question 1 of 5</p>
     <p id="quizQuestion">Preparing your quiz…</p>
     <div id="quizOptions"></div>
@@ -210,39 +224,11 @@ function streakFromDays(days, today) {
   return count;
 }
 // LEARNING-DAYS-END
-// QUIZ-PRACTICE-START
-function normalizeQuizPractice(value, bankSize = 40) {
-  const result = {};
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
-  for (const [key, day] of Object.entries(value)) {
-    const index = Number(key);
-    if (/^(0|[1-9]\d*)$/.test(key) && Number.isInteger(index) && index < bankSize && isDateKey(day)) {
-      result[key] = day;
-    }
-  }
-  return result;
-}
-
-function recordQuizPractice(value, index, day, bankSize = 40) {
-  const result = normalizeQuizPractice(value, bankSize);
-  if (Number.isInteger(index) && index >= 0 && index < bankSize && isDateKey(day)) {
-    const key = String(index);
-    if (!result[key] || day > result[key]) result[key] = day;
-  }
-  return result;
-}
-
-function quizLeafHealth(day, today) {
-  if (!isDateKey(day) || !isDateKey(today)) return 0;
-  const elapsed = Math.max(0, (Date.parse(today + 'T00:00:00Z') - Date.parse(day + 'T00:00:00Z')) / 86400000);
-  return Math.max(0, 100 - Math.floor(elapsed / 7) * 12);
-}
-// QUIZ-PRACTICE-END
 function todayKey(){
   const now=new Date();
   return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
 }
-function emptyState(){ return {accepted:[],streakDays:[],quizPractice:{},health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
+function emptyState(){ return {accepted:[],streakDays:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
 let profileId = '';
 let nickname = '';
 let state = emptyState();
@@ -256,7 +242,6 @@ function sanitizeState(value){
   if (!value || typeof value !== 'object') return clean;
   clean.accepted = Array.isArray(value.accepted) ? value.accepted.filter(x=>typeof x==='string' && x.length<=180).slice(0,1000) : [];
   clean.streakDays = normalizeDays(value.streakDays);
-  clean.quizPractice = normalizeQuizPractice(value.quizPractice);
   clean.health = Number.isFinite(Number(value.health)) ? Math.max(0,Math.min(100,Number(value.health))) : 100;
   clean.lastWateredWeek = typeof value.lastWateredWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastWateredWeek) ? value.lastWateredWeek : '';
   clean.lastDecayWeek = typeof value.lastDecayWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDecayWeek) ? value.lastDecayWeek : weekKey();
@@ -406,42 +391,34 @@ const spots = Array.from({length:100},(_,i)=>{
 const NS='http://www.w3.org/2000/svg';
 function svgEl(tag,attrs={}){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el;}
 function renderTree(){
-  const quizPractice=normalizeQuizPractice(state.quizPractice);
-  const leafCount=state.accepted.length+Object.keys(quizPractice).length;
-  $('count').textContent=leafCount;
+  $('count').textContent=state.accepted.length;
   $('health').textContent=Math.round(state.health)+'%';
   $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   $('healthBar').style.width=state.health+'%';
   $('healthBar').style.background=state.health<30?'#a84e42':state.health<60?'#b48a38':'var(--green-700)';
   $('trunk').style.opacity=String(.28+.72*state.health/100);
   $('trunk').style.strokeWidth=String(8+11*state.health/100);
-  $('treeMessage').textContent=state.health===0?'Your tree is resting. Complete the quiz to help it recover.':leafCount===0?'Your tree is ready. Try a quiz or add a word!':state.health<35?'Your tree is weakening. Complete the quiz to water it.':leafCount<5?'Your sapling is taking root. Keep going!':leafCount<15?'Your branches are spreading as you learn.':'Your learning tree is flourishing!';
+  $('treeMessage').textContent=state.health===0?'Your tree is dormant. Complete this week’s quiz to help it recover.':state.accepted.length===0?'Your tree is ready. Add your first meaningful English entry!':state.health<35?'Your tree is weakening. Keep learning and complete the weekly quiz.':state.accepted.length<5?'Your sapling is taking root. Keep going!':state.accepted.length<15?'Your branches are spreading as your vocabulary grows.':'A flourishing canopy of English learning!';
   const bg=$('dynamicBranches'),leaves=$('leaves');bg.replaceChildren();leaves.replaceChildren();
-  const items=state.accepted.map((word,index)=>({kind:'word',word,index}));
-  Object.entries(quizPractice).sort((a,b)=>a[1].localeCompare(b[1])||Number(a[0])-Number(b[0]))
-    .forEach(([index,day])=>items.push({kind:'quiz',index:Number(index),day}));
-  items.slice(-spots.length).forEach((item,j)=>{
-    const i=j;
+  const visibleStart=Math.max(0,state.accepted.length-spots.length);
+  state.accepted.slice(visibleStart).forEach((word,j)=>{
+    const i=visibleStart+j;
     const [x,y]=spots[j], side=i%2?1:-1;
     const baseX=180+Math.sin(i*1.7)*Math.min(65,12+i*1.1);
     const baseY=308-(i%7)*9;
-    const vitality=Math.min(state.health/100,item.kind==='quiz'?quizLeafHealth(item.day,todayKey())/100:1);
-    const opacity=Math.max(.1,vitality);
-    const width=Math.max(.8,5.6*vitality);
+    const opacity=Math.max(.1,state.health/100);
+    const width=Math.max(.8,5.6*state.health/100);
     const path=svgEl('path',{d:`M ${baseX} ${baseY} Q ${(baseX+x)/2+side*8} ${(baseY+y)/2} ${x} ${y}`,class:'branch'});
     path.style.strokeWidth=width;path.style.opacity=opacity;
     bg.appendChild(path);
-    const label=item.kind==='word'?'View entry: '+item.word:'Review quiz question: '+quizBank[item.index].q;
-    const id=item.kind==='word'?'leaf-index-'+item.index:'quiz-leaf-'+item.index;
-    const group=svgEl('g',{id,class:'leaf','tabindex':'0',role:'button','aria-label':label});
-    const rx=Math.max(4,10*vitality),ry=Math.max(3,6.5*vitality);
+    const group=svgEl('g',{id:`leaf-index-${i}`,class:'leaf','tabindex':'0',role:'button','aria-label':'View entry: '+word,'data-index':i});
+    const rx=Math.max(4,10*state.health/100),ry=Math.max(3,6.5*state.health/100);
     const ellipse=svgEl('ellipse',{cx:x,cy:y,rx,ry,transform:`rotate(${i%2?32:-32} ${x} ${y})`,fill:i%4===0?'#a9c978':i%4===1?'#77ad72':i%4===2?'#5e9b65':'#8dbb7d',stroke:'#2e7042','stroke-width':1.2});
     ellipse.style.opacity=String(opacity);
     const vein=svgEl('path',{d:`M ${x-5} ${y+2} L ${x+5} ${y-2}`,stroke:'#367148','stroke-width':.8,fill:'none','pointer-events':'none'});
     group.append(ellipse,vein);
-    const open=()=>item.kind==='word'?showLeaf(item.index,group):showQuizLeaf(item.index,item.day,group);
-    group.addEventListener('click',open);
-    group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+    group.addEventListener('click',()=>showLeaf(i,group));
+    group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showLeaf(i,group);}});
     leaves.appendChild(group);
   });
   $('entries').replaceChildren();
@@ -462,18 +439,6 @@ function showLeaf(index,group){
   const text=document.createElement('div');text.textContent=word;
   const hint=document.createElement('p');hint.className='hint';hint.textContent=cached?`${cached.accept?'Accepted':'Not accepted'} · ${cached.score}% relevance · ${cached.explanation||''}`:'Saved entry. Its original review may not be available on this device.';
   detail.append(strong,text,hint);
-}
-function showQuizLeaf(index,day,group){
-  document.querySelectorAll('.leaf.selected').forEach(el=>el.classList.remove('selected'));
-  if(group)group.classList.add('selected');
-  const q=quizBank[index],detail=$('leafDetail');
-  detail.replaceChildren();
-  const title=document.createElement('strong');title.textContent='Quiz leaf';
-  const question=document.createElement('div');question.textContent=q.q;
-  const answer=document.createElement('p');answer.textContent=q.o[q.a]+' · '+q.why;
-  const hint=document.createElement('p');hint.className='hint';
-  hint.textContent=quizLeafHealth(day,todayKey())<76?'Practise this question again to refresh its leaf.':'Last practised '+day+'.';
-  detail.append(title,question,answer,hint);
 }
 const quizBank=[
 {q:'What is the capital of Türkiye?',o:['Ankara','İstanbul','İzmir','Antalya'],a:0,why:'Ankara is the capital city of Türkiye.'},
@@ -597,7 +562,7 @@ function renderQuiz(){
   if(qstate.answered){
     const correct=qstate.selected===correctPosition;
     $('quizResult').className='result show '+(correct?'good':'bad');
-    $('quizResult').textContent=(correct?'Correct. Your quiz leaf is fresh. ':'Not quite. Your answer: '+q.o[order[qstate.selected]]+'. Correct answer: '+q.o[q.a]+'. ')+q.why;
+    $('quizResult').textContent=(correct?'Correct. ':'Not quite. Your answer: '+q.o[order[qstate.selected]]+'. Correct answer: '+q.o[q.a]+'. ')+q.why;
   }else if(qstate.unrecorded){
     $('quizResult').className='result show good';
     $('quizResult').textContent='Your previous answer was not recorded. Correct answer: '+q.o[q.a]+'. You can continue or answer again.';
@@ -611,32 +576,40 @@ function answerQuiz(selected,button){
   const q=quizBank[qs.questions[qs.index]];
   const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);
   qs.answered=true;qs.selected=selected;delete qs.unrecorded;
-  if(selected===correctPosition){
-    qs.correct++;
-    state.quizPractice=recordQuizPractice(state.quizPractice,qs.questions[qs.index],todayKey(),quizBank.length);
-    renderTree();
-  }
+  if(selected===correctPosition)qs.correct++;
   state.streakDays=recordDay(state.streakDays,todayKey());
   $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   renderQuiz();
   $('quizNext').focus();
 }
-function finishQuizDisplay(){
+let waterAnimationTimer;
+function waterTree(){
+  const tree=$('treeSvg');
+  tree.classList.add('watering');
+  clearTimeout(waterAnimationTimer);
+  waterAnimationTimer=setTimeout(()=>tree.classList.remove('watering'),1800);
+}
+function finishQuizDisplay(animate=false){
   const week=weekKey(),won=state.quiz.correct>=4;
-  if(won && state.lastWateredWeek!==week){state.health=Math.min(100,state.health+25);state.lastWateredWeek=week;state.lastDecayWeek=week;}
+  const watered=won&&state.lastWateredWeek!==week;
+  if(watered){
+    state.health=Math.min(100,state.health+25);
+    state.lastWateredWeek=week;state.lastDecayWeek=week;
+  }
   $('quizProgress').textContent=`Quiz complete · ${state.quiz.correct}/5 correct`;
-  $('quizQuestion').textContent=won?'Your learning tree has been watered.':'Good practice. Review the explanations and try another set.';
+  $('quizQuestion').textContent=won?'Your weekly quiz is complete.':'Good practice. Review the explanations and try another set.';
   $('quizOptions').replaceChildren();$('quizNext').hidden=true;$('quizRetry').hidden=false;
   $('quizResult').className='result show '+(won?'good':'bad');
-  $('quizResult').textContent=won?(state.lastWateredWeek===week?'Well done! You reached the 4/5 target. Your tree health has been restored for this week.':'You have already used this week’s watering reward.'):`You scored ${state.quiz.correct}/5. You need at least 4 correct answers to water the tree.`;
-  $('wateringStatus').textContent=state.lastWateredWeek===week?'Watering completed for this week.':"Try another five-question set. The weekly watering reward is available until you earn it.";
+  $('quizResult').textContent=won?(watered?'Well done! Your tree has been watered.':'Well done! You have already watered your tree this week.'):`You scored ${state.quiz.correct}/5. You need at least 4 correct answers to water the tree.`;
+  $('wateringStatus').textContent=state.lastWateredWeek===week?'Watering completed for this week.':'Try another five-question set. The weekly watering reward is available until you earn it.';
   renderTree();scheduleSync();
+  if(watered&&animate)waterTree();
 }
 $('retrySync').onclick=()=>syncProfile();
 $('quizNext').onclick=()=>{
   if(!state.quiz.answered&&!state.quiz.unrecorded)return;
   delete state.quiz.unrecorded;
-  if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay();return;}
+  if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay(true);return;}
   state.quiz.index++;state.quiz.answered=false;state.quiz.selected=null;renderQuiz();
 };
 $('quizRetry').onclick=()=>{
@@ -661,7 +634,7 @@ $('submit').onclick=async()=>{
     }
     result.className='result show '+(data.accept?'good':'bad');
     result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
-    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());state.health=Math.min(100,state.health+2);$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
+    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
   }catch(e){result.className='result show bad';result.textContent='Could not check this entry right now. Your text is still here. Try again.';}
   finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
 };
