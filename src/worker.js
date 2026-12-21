@@ -40,11 +40,19 @@ const shortReview = value => {
 // attractions, historical places, activities, celebrations,
 // introductions, personal information, and related expressions.
 //
-// This is a supplementary vocabulary reference, not a claim
-// that every entry appears verbatim in the official textbook.
+// Official examples and supplementary practice words are kept separate.
 // ============================================================
 
-const MEB_OFFICIAL_VOCABULARY = [
+// Selected examples from the official Grade 9 B1.1 Theme 1 content frame.
+// https://tymm.meb.gov.tr/ingilizce-dersi/unite/533
+const TYMM_TARGET_EXAMPLES = [
+  "Türkiye", "Japan", "Turkish", "Japanese", "Korean", "Ankara",
+  "sightseeing", "tourist attraction", "journey", "location",
+  "palace", "castle", "monument", "art museum", "boat ride",
+  "fluently", "Republic Day", "Victory Day"
+];
+
+const SUPPLEMENTARY_VOCABULARY = [
   // Countries
   "Türkiye", "Turkey", "the UK", "UK", "United Kingdom",
   "Great Britain", "England", "Scotland", "Wales",
@@ -320,7 +328,7 @@ const normalizeEntry = value =>
     .replace(/^(a|an|the)\s+/i, "");
 
 const officialVocabularySet = new Set(
-  MEB_OFFICIAL_VOCABULARY.map(normalizeEntry)
+  TYMM_TARGET_EXAMPLES.map(normalizeEntry)
 );
 
 // Splits simple lists such as:
@@ -357,37 +365,21 @@ You are an English relevance evaluator for Turkish Ministry of National
 Education (MEB), Türkiye Yüzyılı Maarif Modeli, regular Grade 9,
 B1.1, Theme 1: School Life.
 
-IMPORTANT CURRICULUM AREAS:
-- Countries, nationalities, languages and capital cities.
-- Cities, regions, geographical places and locations.
-- Tourist attractions, famous landmarks and historical places.
-- Museums, palaces, monuments, squares, castles, bridges,
-  ancient cities and cultural heritage.
-- Travel, trips, journeys, sightseeing and tourism activities.
-- Introducing yourself and other people.
-- Personal information, nationality, languages and abilities.
-- School life, school activities, friends and social interaction.
-- National days, public holidays, religious celebrations,
-  festivals, traditions and cultural events.
-- Vocabulary, expressions, questions, answers and sentences
-  connected with any of the areas above.
+CURRICULUM AREAS:
+- Students' countries, nationalities and languages.
+- Capitals and tourist attractions.
+- Activities in those places and countries.
+- National days, festivals and celebrations.
 
-LOCATION RULE:
-A city, capital, country, tourist attraction, historical site,
-monument, museum, palace, bridge or other genuine geographical
-or cultural place can be relevant by itself.
-NEVER reject an entry merely because it is a place name.
-For example, Paris, London, Hagia Sophia and Eiffel Tower are
-relevant entries for the tourism, location and cultural-place
-parts of this theme.
+Use the official TYMM examples as the starting point. The
+supplementary vocabulary provides context and is not an official list.
+Accept relevant words, terms, phrases, questions and sentences,
+including natural variations and minor language mistakes.
 
-Accept meaningful words, names, phrases and sentences that are
-reasonably connected to these curriculum areas, even when they
-are not in the reference vocabulary list.
-
-Accept reasonable variations, synonyms, proper nouns, alternative
-spellings, understandable spelling mistakes, and minor grammar
-errors. Do not require an entry to be an exact textbook quotation.
+A familiar country, capital or tourist attraction can be relevant
+on its own. For other place names or general school words, consider
+whether the entry has a clear connection to one of the themes above.
+Do not assume every place or school word is relevant.
 
 For combined lists, evaluate the individual items. If the submitted
 items are relevant, accept the combined entry.
@@ -559,8 +551,8 @@ export default {
         });
       }
 
-      // Deterministic check first. Known curriculum words,
-      // locations and landmarks do not depend on AI judgment.
+      // Exact official examples can be checked without calling AI.
+      // Other entries go to the AI evaluator.
       if (isKnownCurriculumEntry(text)) {
         return json({
           score: 100,
@@ -587,8 +579,9 @@ export default {
                 role: "system",
                 content:
                   systemPrompt +
-                  "\nReference vocabulary: " +
-                  MEB_OFFICIAL_VOCABULARY.join(", ")
+                  "\nOfficial TYMM examples: " + TYMM_TARGET_EXAMPLES.join(", ") +
+                  "\nSupplementary examples, not an official list: " +
+                  SUPPLEMENTARY_VOCABULARY.join(", ")
               },
               {
                 role: "user",

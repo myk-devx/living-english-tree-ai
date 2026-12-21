@@ -2,7 +2,9 @@
 
 A Grade 9 English practice prototype about School Life. Add words and sentences to grow leaves and branches. Complete quizzes to water and strengthen the tree.
 
-The questions use the [Türkiye Yüzyılı Maarif Modeli Grade 9 B1.1 Theme 1](https://tymm.meb.gov.tr/ingilizce-dersi/unite/533) subthemes of countries, nationalities, languages, capitals, attractions, activities and celebrations. This is an independent practice project, not an official Ministry of National Education product or an exhaustive vocabulary list.
+The questions use the [Türkiye Yüzyılı Maarif Modeli Grade 9 B1.1 Theme 1](https://tymm.meb.gov.tr/ingilizce-dersi/unite/533) subthemes of countries, nationalities, languages, capitals, attractions, activities and celebrations. This is an independent practice project, not an official Ministry of National Education product.
+
+The entry checker recognises a selection of official examples directly. Other words, terms, phrases and sentences go to AI for a relevance check using those examples and a separate supplementary vocabulary list. The reference examples are not the complete official list.
 
 ## Using the app
 
@@ -24,9 +26,9 @@ The questions use the [Türkiye Yüzyılı Maarif Modeli Grade 9 B1.1 Theme 1](h
 
 ## Local checks
 
-Use a current Node.js version with built-in web APIs. Run `npm run check` for the repository checks. Individual focused checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering` and `npm run test:save-status`.
+Use a current Node.js version with built-in web APIs. Run `npm run test:functional` for the learning and interface checks. Run `npm run check` for the full repository checks. Individual focused checks are available with `npm run test:quiz-order`, `npm run test:quiz-restore`, `npm run test:learning-days`, `npm run test:quiz-watering`, `npm run test:save-status` and `npm run test:curriculum`.
 
-This draft is incomplete. The legacy runtime smoke test still needs an updated browser simulation. The full check has not passed. Profile synchronization, score verification and the candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
+The UI smoke test uses a simulated browser and services. Curriculum relevance tests use a mocked AI response. Full release validation remains outstanding. Profile synchronization, score verification and the candidate database changes need separate review and validation. Local tests do not establish that Cloudflare, D1 or Workers AI works live.
 
 ## Before any release
 
