@@ -446,12 +446,24 @@ export default {
     // HEALTH CHECK
     // --------------------------------------------------------
     if (url.pathname === "/api/health" && method === "GET") {
+      // A D1 binding alone does not prove that the profile schema is ready.
+      // Check the exact column used by profile reads and writes without changing data.
+      let profilesConfigured = false;
+      if (env.DB) {
+        try {
+          await env.DB.prepare("SELECT revision FROM profiles LIMIT 0").first();
+          profilesConfigured = true;
+        } catch {
+          // Missing table/column or an unavailable database means profile sync is not ready.
+        }
+      }
+
       return json({
         ok: true,
         aiConfigured: Boolean(env.AI),
         leaderboardConfigured: false,
         assetsConfigured: Boolean(env.ASSETS),
-        profilesConfigured: Boolean(env.DB)
+        profilesConfigured
       });
     }
 
