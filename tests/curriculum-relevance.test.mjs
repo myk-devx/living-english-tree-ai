@@ -37,7 +37,7 @@ assert.equal(exact.body.accept, true);
 assert.equal(calls, 0, 'An exact official example needs no model call');
 
 // Curated supplementary city names must not depend on the model's judgement.
-for (const city of ['Prague', 'Kiev', 'Kyiv', 'Copenhagen', 'Bucharest']) {
+for (const city of ['Prague', 'Kiev', 'Kyiv', 'Copenhagen', 'Bucharest', 'Moscow']) {
   const cityResult = await check(city);
   assert.equal(cityResult.status, 200, city);
   assert.equal(cityResult.body.accept, true, city);
