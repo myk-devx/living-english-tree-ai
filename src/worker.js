@@ -356,6 +356,81 @@ function isKnownCurriculumEntry(value) {
   return false;
 }
 
+// Conservative typo correction for curated curriculum vocabulary.
+// Only suggest a correction when the nearest known entry is unambiguous.
+// Short words are intentionally excluded to avoid changing valid words.
+function editDistance(left, right) {
+  const a = [...left];
+  const b = [...right];
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(
+        current[j - 1] + 1,
+        previous[j] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+      // Treat adjacent transposed letters as one common typo.
+      if (
+        i > 1 && j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        current[j] = Math.min(current[j], previous[j - 2] + 1);
+      }
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+const vocabularyByNormalized = new Map();
+for (const entry of [...TYMM_TARGET_EXAMPLES, ...SUPPLEMENTARY_VOCABULARY]) {
+  const normalized = normalizeEntry(entry);
+  if (normalized && !vocabularyByNormalized.has(normalized)) {
+    vocabularyByNormalized.set(normalized, entry);
+  }
+}
+
+function findTypoCorrection(value) {
+  const normalized = normalizeEntry(value);
+  if (!normalized || normalized.length < 4 || officialVocabularySet.has(normalized)) {
+    return null;
+  }
+
+  // Keep typo matching bounded and avoid treating long sentences as a single word.
+  if (normalized.length > 45 || normalized.split(" ").length > 5) return null;
+
+  const maxDistance = normalized.length >= 8 ? 2 : 1;
+  const matches = [];
+
+  for (const [candidate, display] of vocabularyByNormalized) {
+    if (Math.abs(candidate.length - normalized.length) > maxDistance) continue;
+    const distance = editDistance(normalized, candidate);
+    if (distance > 0 && distance <= maxDistance) {
+      matches.push({ candidate, display, distance });
+    }
+  }
+
+  matches.sort((a, b) => a.distance - b.distance || a.candidate.localeCompare(b.candidate));
+  if (!matches.length) return null;
+
+  const best = matches[0];
+  const equallyClose = matches.filter(item => item.distance === best.distance);
+  if (equallyClose.length !== 1) return null;
+
+  // For two-edit suggestions, require a clear gap from the next candidate.
+  if (
+    best.distance === 2 &&
+    matches.length > 1 &&
+    matches[1].distance <= best.distance
+  ) return null;
+
+  return { correctedText: best.display, distance: best.distance };
+}
+
 const systemPrompt = `
 You are an English relevance evaluator for Turkish Ministry of National
 Education (MEB), Türkiye Yüzyılı Maarif Modeli, regular Grade 9,
@@ -575,14 +650,25 @@ export default {
         });
       }
 
-      // Exact official examples can be checked without calling AI.
-      // Other entries go to the AI evaluator.
+      // Exact curriculum entries can be checked without calling AI.
       if (isKnownCurriculumEntry(text)) {
         return json({
           score: 100,
           accept: true,
-          explanation:
-            "Matches curriculum vocabulary or relevant places."
+          correctedText: text,
+          explanation: "Matches curriculum vocabulary or relevant places."
+        });
+      }
+
+      // Fix only clear, unambiguous typos in the curated vocabulary.
+      const typo = findTypoCorrection(text);
+      if (typo && isKnownCurriculumEntry(typo.correctedText)) {
+        return json({
+          score: 100,
+          accept: true,
+          correctedText: typo.correctedText,
+          typoFixed: true,
+          explanation: "Typo fixed: " + typo.correctedText
         });
       }
 
