@@ -316,8 +316,11 @@ const SUPPLEMENTARY_VOCABULARY = [
 ];
 
 
+// Treat both the official target examples and the curated supplementary
+// vocabulary as known curriculum entries. The AI evaluator remains available
+// for free-form phrases and sentences outside these lists.
 const officialVocabularySet = new Set(
-  TYMM_TARGET_EXAMPLES.map(normalizeEntry)
+  [...TYMM_TARGET_EXAMPLES, ...SUPPLEMENTARY_VOCABULARY].map(normalizeEntry)
 );
 
 // Splits simple lists such as:
