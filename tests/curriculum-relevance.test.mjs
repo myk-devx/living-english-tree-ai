@@ -36,6 +36,15 @@ assert.equal(exact.status, 200);
 assert.equal(exact.body.accept, true);
 assert.equal(calls, 0, 'An exact official example needs no model call');
 
+// Curated supplementary city names must not depend on the model's judgement.
+for (const city of ['Prague', 'Kiev', 'Kyiv', 'Copenhagen', 'Bucharest']) {
+  const cityResult = await check(city);
+  assert.equal(cityResult.status, 200, city);
+  assert.equal(cityResult.body.accept, true, city);
+  assert.equal(cityResult.body.score, 100, city);
+}
+assert.equal(calls, 0, 'Known supplementary city names must bypass the model');
+
 const phrase = await check('Our class can take a boat ride on the Bosphorus.');
 assert.equal(phrase.status, 200);
 assert.equal(phrase.body.accept, true);
