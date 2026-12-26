@@ -11,8 +11,7 @@ assert.equal(app.get('count').textContent, '1');
 assert.equal(app.get('dynamicBranches').children.length, 1);
 assert.equal(app.get('leaves').children.length, 1);
 assert.equal(app.get('entry').value, '');
-assert.ok(app.get('leaderboardList').children.length > 0);
-assert.match(app.get('leaderboardList').children[0].textContent, /GreenOwl7/);
+assert.equal(app.get('count').textContent, '1', 'Learning progress remains visible without a leaderboard');
 
 const callsBeforeDuplicate = app.aiCalls();
 app.get('entry').value = 'Our science class starts at nine';

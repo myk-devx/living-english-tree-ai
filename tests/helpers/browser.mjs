@@ -83,9 +83,6 @@ export function launch({ storage = new Map(), profileFetch = null, confirmChoice
       const accept = /science class/i.test(text);
       return { ok: true, json: async () => ({ score: accept ? 92 : 8, accept, explanation: accept ? 'School activity.' : 'Unrelated topic.' }) };
     }
-    if (path === '/api/leaderboard') {
-      return { ok: true, json: async () => ({ entries: [{ nickname: 'GreenOwl7', score: 1 }] }) };
-    }
     throw Error('Unexpected local request');
   };
   const context = {

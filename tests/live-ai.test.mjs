@@ -14,6 +14,7 @@ const health = await fetch(new URL('/api/health', url)).then(response => {
 });
 assert.equal(health.aiConfigured, true, 'Start Wrangler with the live AI test configuration.');
 assert.equal(health.leaderboardConfigured, false, 'The live AI test must not use a database.');
+assert.equal(health.profilesConfigured, false, 'Use the AI-only configuration without a profile database.');
 assert.equal(health.assetsConfigured, false, 'Use the dedicated live AI test configuration.');
 
 const cases = [

@@ -150,19 +150,13 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
       <label for="importProfileId">Enter a sharing code</label><input id="importProfileId" autocomplete="off" spellcheck="false" placeholder="Paste your code">
       <button id="importProfile" class="full">Load progress</button>
       <div id="profileResult" class="result" aria-live="polite"></div>
-      <label for="nickname">Leaderboard nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
+      <label for="nickname">Profile nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
       <button class="secondary full" id="reset">Reset this profile’s progress</button>
     </details>
   </section>
 
-  <section class="panel">
-    <div class="panel-head"><div><h2>Community leaderboard</h2><p class="kicker">Shared scores refresh automatically.</p></div><button class="secondary small" id="refreshLeaderboard">Refresh</button></div>
-    <p class="hint">Each profile has its own score. Use a nickname, not your real name or personal details.</p>
-    <ol id="leaderboardList"><li>Loading scores…</li></ol>
-    <div id="leaderboardResult" class="result" aria-live="polite"></div>
-  </section>
 </main>
-<footer>Grade 9 · School Life practice · Use a nickname on the leaderboard and keep your sharing code private.</footer>
+<footer>Grade 9 · School Life practice · Keep your sharing code private.</footer>
 
 <script>
 'use strict';
@@ -492,7 +486,7 @@ async function createNewProfile(){
     syncRevision=null;syncBase=null;syncBaseNickname=null;syncConflict=null;
     setProfileLabel();renderTree();setupQuiz(true);saveLocal();
   }finally{profileLoading=false;}
-  await syncProfile();loadLeaderboard();
+  await syncProfile();
 }
 async function loadProfile(id){
   const normalized=String(id||'').trim();
@@ -503,7 +497,7 @@ async function loadProfile(id){
     const remote=await apiProfile('GET',{id:normalized});checkRemoteProfile(remote);
     profileId=normalized;nickname=remote.nickname;state=sanitizeState(remote.state);
     syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;syncConflict=null;
-    applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();saveLocal();loadLeaderboard();
+    applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();saveLocal();
     setMessage('Profile loaded on this device.');
   }finally{profileLoading=false;scheduleSync();}
 }
@@ -558,7 +552,7 @@ $('nickname').addEventListener('change',()=>{
     setMessage('Use 2–20 letters, numbers, spaces, underscores or hyphens. Do not use your real name.','bad');
     $('nickname').value=nickname;return;
   }
-  nickname=value;scheduleSync();loadLeaderboard();
+  nickname=value;scheduleSync();
 });
 $('copyProfile').onclick=async()=>{
   try{await navigator.clipboard.writeText(profileId);setMessage('Profile ID copied. Keep it private.');}
@@ -832,7 +826,7 @@ $('submit').onclick=async()=>{
     }
     result.className='result show '+(data.accept?'good':'bad');
     result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
-    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
+    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());$('entry').value='';renderTree();scheduleSync();}
   }catch(e){result.className='result show bad';result.textContent='Could not check this entry right now. Your text is still here. Try again.';}
   finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
 };
@@ -842,32 +836,14 @@ $('reset').onclick=async()=>{
   renderTree();setupQuiz(true);scheduleSync();
   $('result').className='result';$('quizResult').className='result';
 };
-async function loadLeaderboard(){
-  const list=$('leaderboardList');
-  try{
-    const res=await fetch('/api/leaderboard',{cache:'no-store'}),data=await res.json();
-    if(!res.ok)throw new Error(data.error||'Leaderboard unavailable');
-    list.replaceChildren();
-    if(!data.entries?.length){const li=document.createElement('li');li.textContent='No scores yet. Grow a leaf to join the board.';list.appendChild(li);return;}
-    data.entries.forEach(entry=>{
-      const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=entry.nickname;
-      const score=document.createTextNode(' · '+entry.score+' leaves');li.append(strong,score);list.appendChild(li);
-    });
-    $('leaderboardResult').className='result';
-  }catch(e){$('leaderboardResult').className='result show bad';$('leaderboardResult').textContent='Could not refresh the leaderboard. Try again.';}
-}
-$('refreshLeaderboard').onclick=loadLeaderboard;
-window.addEventListener('online',()=>{syncProfile();loadLeaderboard();});
+window.addEventListener('online',()=>{syncProfile();});
 window.addEventListener('pagehide',()=>{saveLocal();});
 (async()=>{
   await initializeProfile();
   refreshLearningWeek();
   renderTree();
-  loadLeaderboard();
   window.addEventListener('focus',refreshLearningSession);
   setInterval(refreshLearningSession,60000);
-  // Refresh shared scores in the background, without requiring a button press.
-  setInterval(loadLeaderboard,10000);
 })();
 </script>
 </body>

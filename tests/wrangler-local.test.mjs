@@ -8,7 +8,9 @@ const request = (path, body) => fetch(new URL(path, base), body === undefined ? 
 });
 const page = await request('/');
 assert.equal(page.status, 200);
-assert.match(await page.text(), /Living English Tree/);
+const html = await page.text();
+assert.match(html, /Living English Tree/);
+assert.doesNotMatch(html, /id="leaderboardList"/, 'The local app does not display rankings');
 const entry = await request('/api/check', { text: 'Ankara' });
 assert.equal(entry.status, 200);
 assert.equal((await entry.json()).accept, true);
@@ -28,5 +30,4 @@ assert.equal(loaded.status, 200);
 assert.deepEqual((await loaded.json()).profile.state.accepted, ['Ankara']);
 assert.equal((await request('/api/profile', { id, nickname: 'LocalOwl', state, revision: 0 })).status, 409);
 assert.equal((await request('/api/profile', { id, nickname: 'LocalOwl', state, revision: 1 })).status, 200);
-assert.equal((await request('/api/leaderboard')).status, 200);
 console.log('Local Wrangler Worker and D1 smoke checks passed. No live AI was used.');

@@ -1,32 +1,30 @@
 # Release preparation
 
-This branch is a draft. No production deployment or database migration has been performed.
+This branch and pull request are drafts. No production deployment or production database migration was performed for this release preparation.
 
-## Prepared on this branch
+## Release scope
 
-- The learning interface adds leaves and branches only for accepted entries. Quizzes water existing growth.
-- The open page refreshes its quiz and applies elapsed-week decay when the week changes.
-- The fresh schema and additive `0001_profiles.sql` include the profile table used by the current Worker.
-- `0002_profile_revisions.sql` adds a revision column for coordinating saves. Compatible progress can be combined. Conflicting resets or nicknames require a choice.
-- `npm run test:functional` covers the interface, quiz, curriculum, synchronization and local SQLite schema checks. Browser and AI behavior are simulated. Synchronization checks use the local Worker with SQLite.
-- A real browser was also used with a local Worker, in-memory SQLite and simulated AI. Adding an entry grew one leaf and branch, a five-answer quiz watered the tree without adding growth, and the saved quiz returned after reload.
-- Wrangler 4.176.2 ran the Worker and D1 locally. The local smoke check passed for the page, an official example, profile revisions and leaderboard loading. Both additive migrations ran on a separate local D1 database. A fictional existing profile and leaderboard score were preserved in a separate rehearsal.
+The learning experience includes entry checks, tree growth, weekly watering quizzes, decay, streaks, saved progress and profile synchronization. The leaderboard display and submission routes are retired for this release. Existing score values are preserved. No account is required.
 
-## Remaining release decisions
+The Worker uses the profile schema's positional SQL parameters in the same order as its values. A profile revision helps coordinate saves across devices. Compatible progress can be combined, while conflicting resets or nicknames require a choice.
 
-1. Independently validate cross-device synchronization in the intended environment. Score verification and the complete candidate implementation remain unfinished.
-2. Validate the application in a real browser and against isolated Cloudflare Worker, D1 and AI services. Keep test data separate from production.
-3. Check Cloudflare and any other connected services for automatic production deployment from `main`. Disable that trigger or arrange an explicitly approved release process before merging.
-4. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures.
+## Checks and limits
 
-## Database backup and rehearsal
+- `npm run check` runs automated Worker, simulated UI, quiz, curriculum, SQLite schema, synchronization and preview checks. The simulated AI and browser tests do not establish live service behavior.
+- `npm run build` checks the Worker and runs a Wrangler dry run locally. No deployment occurs.
+- The local Wrangler and D1 smoke test exercises the Worker against a dummy local database. A browser smoke check also covered adding an entry and watering the tree.
+- The optional AI-only test uses a real Cloudflare AI binding from a local Worker, without a database. Its result is separate from the simulated tests.
+- The previous hosted Cloudflare build was reported as failed. Its detailed log was unavailable during preparation. The local dry run passes, but the next hosted build still needs confirmation.
+- Production configuration, live production behavior and production data were not tested or changed.
 
-The candidate's `0003_entry_verifications.sql` sets profile scores to zero and removes the `srv` field from saved JSON. This draft does not include or apply that migration.
+## Database precautions
 
-1. Before any production change, obtain explicit approval from the database owner and identify the database and its current migration history.
-2. Create a dated backup or export. Store it in an approved location and verify that it can be restored into a separate database.
-3. Record the existing profile and leaderboard row counts and score totals. Rehearse the proposed migration on the restored copy.
-4. Compare counts, scores and saved progress before and after the rehearsal. Stop if any unexpected change appears.
-5. Agree on a recovery procedure and who will perform it. Seek explicit approval again for the actual production change.
+The reviewed candidate's `0003_entry_verifications.sql` resets legacy profile scores and removes a field from saved JSON. It is deliberately excluded. Do not apply it to production. The existing migrations and fresh schema remain in the repository, and the Worker does not reset old scores.
 
-The additive `0001` creates a missing table and index. It differs from the candidate's `0001` migration and does not upgrade an existing table with a different layout. `0002` adds the revision column once. A database initialized with the fresh schema already has that column. Compare the target database's schema and migration history before deciding which migrations apply. Rehearse the application and database together on the isolated copy. Older app versions cannot save with the revised format.
+Before any production migration, obtain separate explicit approval and identify the target database and its migration history. Make a dated backup or export, store it in an approved location and verify restoration to an isolated database. Record row counts, score totals and representative saved progress. Rehearse any proposed migration on the restored copy and compare those values afterward. Stop on unexpected changes. Agree on a recovery procedure before requesting approval for the production change.
+
+`0001_profiles.sql` creates a missing profile table and index. It does not upgrade an existing table with a different layout. `0002_profile_revisions.sql` adds a revision column once. A database created with the fresh schema already has that column. Check the actual schema and migration history before choosing any migration, and rehearse the application with the restored copy.
+
+## Before release
+
+Confirm the hosted build result and its logs if it fails. Review Cloudflare's production branch and automatic deployment settings before merging anything. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures. Any production deployment or migration needs separate approval.

@@ -23,6 +23,5 @@ try {
   });
   assert.equal(check.status, 200);
   assert.equal((await check.json()).accept, true);
-  assert.equal((await fetch(url + '/api/leaderboard')).status, 200);
 } finally { child.kill(); }
 console.log('Local preview smoke check passed with simulated AI and SQLite.');

@@ -18,9 +18,13 @@
     "test:entries": "node tests/learning-entries.test.mjs",
     "test:preview": "node tests/preview-local.test.mjs",
     "test:wrangler-local": "node tests/wrangler-local.test.mjs",
-    "test:functional": "node --check src/worker.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days && npm run test:quiz-watering && npm run test:save-status && npm run test:curriculum && npm run test:entries && npm run test:database && npm run test:sync && npm run test:preview"
+    "test:functional": "node --check src/worker.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days && npm run test:quiz-watering && npm run test:save-status && npm run test:curriculum && npm run test:entries && npm run test:database && npm run test:sync && npm run test:preview",
+    "build": "node --check src/worker.js && wrangler deploy --dry-run --outdir .build"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "4.176.2"
+  },
+  "engines": {
+    "node": ">=22.19.0"
   }
 }

@@ -4,3 +4,5 @@ node_modules/
 .local-test-state/
 .local-migration-test-state/
 .local-preservation-test-state/
+
+.build/

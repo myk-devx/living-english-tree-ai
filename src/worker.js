@@ -449,7 +449,7 @@ export default {
       return json({
         ok: true,
         aiConfigured: Boolean(env.AI),
-        leaderboardConfigured: Boolean(env.DB),
+        leaderboardConfigured: false,
         assetsConfigured: Boolean(env.ASSETS),
         profilesConfigured: Boolean(env.DB)
       });
@@ -672,7 +672,7 @@ export default {
       try {
         const row = await env.DB.prepare(
           "SELECT profile_id, nickname, state_json, revision, updated_at " +
-          "FROM profiles WHERE profile_id = ?1"
+          "FROM profiles WHERE profile_id = ?"
         )
           .bind(id)
           .first();
@@ -819,14 +819,14 @@ export default {
       try {
         const stateJson = JSON.stringify(state);
         const statement = revision === null
-          ? "INSERT INTO profiles (profile_id, nickname, score, state_json, revision, updated_at) " +
-            "VALUES (?1, ?2, ?3, ?4, 1, CURRENT_TIMESTAMP) ON CONFLICT(profile_id) DO NOTHING"
-          : "UPDATE profiles SET nickname = ?2, score = ?3, state_json = ?4, " +
-            "revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ?1 AND revision = ?5";
+          ? "INSERT INTO profiles (profile_id, nickname, state_json, revision, updated_at) " +
+            "VALUES (?, ?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(profile_id) DO NOTHING"
+          : "UPDATE profiles SET nickname = ?, state_json = ?, " +
+            "revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ? AND revision = ?";
         const result = await env.DB.prepare(statement)
           .bind(...(revision === null
-            ? [id, nickname, state.accepted.length, stateJson]
-            : [id, nickname, state.accepted.length, stateJson, revision]))
+            ? [id, nickname, stateJson]
+            : [nickname, stateJson, id, revision]))
           .run();
         if (result.meta?.changes !== 1) {
           return json({ error: 'This profile changed on another device. Refresh the online copy before saving.' }, 409);
@@ -858,61 +858,6 @@ export default {
           503
         );
       }
-    }
-
-    // --------------------------------------------------------
-    // LEADERBOARD
-    // --------------------------------------------------------
-    if (
-      url.pathname === "/api/leaderboard" &&
-      method === "GET"
-    ) {
-      if (!env.DB) {
-        return json(
-          { error: "Leaderboard database is not configured." },
-          503
-        );
-      }
-
-      try {
-        const { results } = await env.DB.prepare(
-          "SELECT nickname, score FROM profiles " +
-          "ORDER BY score DESC, updated_at ASC LIMIT 10"
-        ).all();
-
-        return json({
-          entries: results || []
-        });
-      } catch (error) {
-        console.error(
-          "LEADERBOARD_GET_FAILED",
-          error instanceof Error
-            ? error.message
-            : String(error)
-        );
-
-        return json(
-          {
-            error:
-              "Leaderboard database is not ready. Apply the updated schema.sql."
-          },
-          503
-        );
-      }
-    }
-
-    // Older clients may still try to POST to this endpoint.
-    if (
-      url.pathname === "/api/leaderboard" &&
-      method === "POST"
-    ) {
-      return json(
-        {
-          error:
-            "This version uses automatic profile syncing. Refresh the website to update."
-        },
-        410
-      );
     }
 
     // Unknown API routes should not fall through to static assets.
