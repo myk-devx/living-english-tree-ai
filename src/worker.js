@@ -114,7 +114,7 @@ const SUPPLEMENTARY_VOCABULARY = [
   "Bursa", "Gaziantep", "Antalya", "Konya", "Adana",
   "Trabzon", "Eskisehir", "Eskişehir", "Diyarbakir",
   "Diyarbakır", "Mersin", "Samsun", "Van", "Edirne",
-  "Paris", "London", "Rome", "Berlin", "Madrid", "Tokyo",
+  "Paris", "London", "Rome", "Berlin", "Madrid", "Moscow", "Tokyo",
   "Beijing", "Peking", "Seoul", "Ottawa", "Canberra",
   "Wellington", "New Delhi", "Delhi", "Mexico City",
   "Warsaw", "Oslo", "Budapest", "Baku", "Bangkok",
