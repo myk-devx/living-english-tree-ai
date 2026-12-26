@@ -1,39 +1,50 @@
 # Release preparation
 
-The release candidate has passed GitHub Actions functional checks and a Wrangler dry-run build. Cloudflare Workers Builds also reports a successful preview deployment for commit `752d092bb09abb2fb128beaab019de9546c5281c`. The actual hosted preview could not be independently exercised from this review environment, so treat runtime behavior as pending until the preview URL is opened and tested.
+## Current status
 
-No production deployment or production database migration was performed.
+- Latest candidate commit: `d89e915e1bf2c005028a6c231cba4620c2b13a92`.
+- GitHub Actions functional checks and Wrangler dry-run build passed on the latest commit, on both push and pull-request runs.
+- Cloudflare Workers Builds reports **Deployed** for the latest commit.
+- Cloudflare's pull-request comment gives the current preview URL: https://b08ec05a-living-english-tree-ai.m-yigitkara.workers.dev
+- The hosted runtime was not independently exercised by the review tools available for this repository. A successful build is not proof that every route works.
+- This is still a draft PR. It has not been merged to `main`. No production database migration or production data change was performed.
 
 ## Release scope
 
 The learning experience includes entry checks, tree growth, weekly watering quizzes, decay, streaks, saved progress and profile synchronization. The leaderboard display and submission routes are retired for this release. Existing score values are preserved. No account is required.
 
-The Worker uses the profile schema's positional SQL parameters in the same order as its values. A profile revision helps coordinate saves across devices. Compatible progress can be combined, while conflicting resets or nicknames require a choice.
+The Worker uses the profile schema's positional SQL parameters in the same order as their values. A profile revision helps coordinate saves across devices. Compatible progress can be combined, while conflicting resets or nicknames require a choice.
 
 ## Checks and evidence
 
-- GitHub Actions `npm ci`, `npm run check`, and `npm run build` all passed for the release candidate commit `752d092bb09abb2fb128beaab019de9546c5281c`, on both push and pull-request runs.
-- Cloudflare Workers Builds reports a successful preview deployment for that commit. The bot also reported “Preview URL unavailable” in its deployment metadata, despite listing a preview URL; runtime access and behavior still need a manual check.
-- `npm run check` covers Worker, simulated UI, quiz, curriculum, SQLite schema, synchronization and preview checks. Simulated AI/browser tests do not establish live service behavior.
+- GitHub Actions `npm ci`, `npm run check`, and `npm run build` passed for commit `d89e915e1bf2c005028a6c231cba4620c2b13a92` on both push and pull-request runs.
+- Cloudflare Workers Builds reports the latest candidate commit as deployed to the preview environment.
+- The current preview URL listed by Cloudflare is https://b08ec05a-living-english-tree-ai.m-yigitkara.workers.dev
+- `npm run check` covers Worker behavior, simulated UI, quiz, curriculum, SQLite schema, synchronization and local preview checks. Simulated AI/browser tests do not establish live service behavior.
 - `npm run build` checks the Worker and runs a Wrangler dry run locally. It does not deploy.
 - Local Worker/D1 smoke tests use a dummy local database. The optional AI-only test uses a real Cloudflare AI binding from a local Worker, without a database.
-- The Wrangler `previews` block now declares the `AI` binding. It intentionally does not declare a Preview D1 database because no separate Preview database ID is available.
-- Production configuration, live production behavior and production data have not been tested or changed.
+- The Wrangler `previews` block declares the `AI` binding. It intentionally does not declare a Preview D1 database because no separate Preview database ID is available.
+- No production deployment, migration, or data change has been performed.
 
-## Hosted Preview and remaining limitations
+## Hosted preview smoke test
 
-The previous hosted build failed because Wrangler configuration had no `previews` block. The candidate now includes one with an `AI` binding, and Cloudflare reports the subsequent preview deployment as successful.
+Open the [current Cloudflare Preview](https://b08ec05a-living-english-tree-ai.m-yigitkara.workers.dev) and verify:
 
-A separate, non-production D1 database is still needed to test online profile reads/writes safely in Preview. The production D1 ID must not be reused for Preview. After creating a separate Preview database, apply the compatible schema to that database, then add its actual ID under `previews.d1_databases`. Confirm that Preview profile reads and writes stay isolated from production.
+1. The home page and styles load without a Worker error.
+2. Open [the health endpoint](https://b08ec05a-living-english-tree-ai.m-yigitkara.workers.dev/api/health). It should return JSON with `ok: true`, `aiConfigured: true`, `assetsConfigured: true`, `leaderboardConfigured: false`, and `profilesConfigured: false` while Preview D1 remains unconfigured.
+3. Enter a known relevant Theme 1 example such as `Republic Day`; it should be accepted. Then try an unrelated entry; the AI should reject it. If AI returns a temporary-unavailable message, inspect Cloudflare runtime logs rather than treating the successful build as proof of AI health.
+4. Complete the five-question quiz. Select answers and confirm the next-question flow works; a score of at least four correct should water the tree at most once during the current week.
+5. Add an accepted entry and confirm a leaf/branch appears and the entry count updates.
+6. Refresh the page and confirm device-local progress is preserved.
+7. Confirm that online profile save/load is currently expected to report unavailable in Preview because no Preview D1 binding is configured. Do not test against the production database.
 
-Open the Cloudflare preview URL from the pull request's Cloudflare deployment comment and check:
-1. The page and static assets load.
-2. A relevant entry is accepted and an unrelated entry is rejected.
-3. The quiz loads, answers are selectable, and watering behaves as intended.
-4. Progress persists after refresh on the same device.
-5. Online profile save/load is expected to be unavailable until Preview D1 is configured. Do not treat this as a production-ready synchronization test.
+The review environment could read GitHub build metadata but could not directly request the `workers.dev` preview URL, so steps 1-6 are pending direct browser confirmation.
 
-If the preview URL is unavailable, use the Cloudflare build details link from the pull request's check run to inspect its deployment status and logs. This repository change cannot change Cloudflare dashboard settings or create Cloudflare resources.
+## Preview database limitation
+
+A separate, non-production D1 database is needed to test online profile reads/writes safely in Preview. The production D1 ID must not be reused for Preview. Once a separate Preview database exists, apply the compatible schema to that database, then add its actual ID under `previews.d1_databases`. Confirm that Preview profile reads and writes stay isolated from production. Do not invent a database ID or use the production ID as a shortcut.
+
+This repository change cannot create Cloudflare resources or alter Cloudflare dashboard settings.
 
 ## Database precautions
 
@@ -45,4 +56,8 @@ Before any production migration, obtain separate explicit approval and identify 
 
 ## Before release
 
-Confirm the hosted Preview can be opened and tested. Review Cloudflare's production branch and automatic deployment settings before merging anything. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures. Any production deployment or migration needs separate approval.
+1. Complete and record the hosted preview smoke test above.
+2. Decide whether online profile synchronization is required for the initial release. If yes, configure and test an isolated Preview D1 database first.
+3. Review Cloudflare's production branch and automatic deployment settings before merging anything.
+4. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures.
+5. Obtain separate approval for any production deployment or database migration.
