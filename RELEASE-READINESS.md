@@ -2,9 +2,9 @@
 
 ## Current status
 
-- Latest candidate commit: `d89e915e1bf2c005028a6c231cba4620c2b13a92`.
-- GitHub Actions functional checks and Wrangler dry-run build passed on the latest commit, on both push and pull-request runs.
-- Cloudflare Workers Builds reports **Deployed** for the latest commit.
+- The latest candidate commit is the current head of the linked draft pull request. Consult the pull request's Commits and Checks tabs for its exact SHA and live status.
+- GitHub Actions functional checks and Wrangler dry-run build have passed on the current head commit, on both push and pull-request runs.
+- Cloudflare Workers Builds reports **Deployed** for the current head commit.
 - Cloudflare's pull-request comment gives the current preview URL: https://b08ec05a-living-english-tree-ai.m-yigitkara.workers.dev
 - The hosted runtime was not independently exercised by the review tools available for this repository. A successful build is not proof that every route works.
 - This is still a draft PR. It has not been merged to `main`. No production database migration or production data change was performed.
@@ -17,8 +17,8 @@ The Worker uses the profile schema's positional SQL parameters in the same order
 
 ## Checks and evidence
 
-- GitHub Actions `npm ci`, `npm run check`, and `npm run build` passed for commit `d89e915e1bf2c005028a6c231cba4620c2b13a92` on both push and pull-request runs.
-- Cloudflare Workers Builds reports the latest candidate commit as deployed to the preview environment.
+- GitHub Actions `npm ci`, `npm run check`, and `npm run build` passed on the current pull-request head in both push and pull-request runs.
+- Cloudflare Workers Builds reports the current candidate head as deployed to the preview environment.
 - The current preview URL listed by Cloudflare is https://b08ec05a-living-english-tree-ai.m-yigitkara.workers.dev
 - `npm run check` covers Worker behavior, simulated UI, quiz, curriculum, SQLite schema, synchronization and local preview checks. Simulated AI/browser tests do not establish live service behavior.
 - `npm run build` checks the Worker and runs a Wrangler dry run locally. It does not deploy.
@@ -38,7 +38,7 @@ Open the [current Cloudflare Preview](https://b08ec05a-living-english-tree-ai.m-
 6. Refresh the page and confirm device-local progress is preserved.
 7. Confirm that online profile save/load is currently expected to report unavailable in Preview because no Preview D1 binding is configured. Do not test against the production database.
 
-The review environment could read GitHub build metadata but could not directly request the `workers.dev` preview URL, so steps 1-6 are pending direct browser confirmation.
+The review environment could read GitHub build metadata but could not directly request the `workers.dev` preview URL, so steps 1-6 remain pending direct browser confirmation. This is a tooling/network limitation, not evidence that the preview itself is broken.
 
 ## Preview database limitation
 
