@@ -15,6 +15,10 @@ header{background:var(--green-950);color:#fff;padding:25px 18px 23px;border-bott
 .brand-mark{width:54px;height:54px;flex:none;border:1px solid #ffffff50;border-radius:15px;display:grid;place-items:center;font-size:29px;background:#ffffff0d}
 h1{font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.15;margin:0;letter-spacing:-.035em}
 header p{margin:7px 0 0;color:#d7e6dc;max-width:680px;font-size:.95rem}
+.start-link{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:10px;background:#f2d788;color:#12352c;text-decoration:none;font-weight:750}
+.start-link:focus-visible,summary:focus-visible{outline:3px solid #b9d6bd;outline-offset:3px}
+summary{cursor:pointer;font-weight:750;color:var(--green-950)}
+#practice{scroll-margin-top:12px}
 .eyebrow{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:#e0c77f;font-weight:800;margin:0 0 5px}
 main{max-width:1120px;margin:22px auto 40px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:17px;align-items:start}
 .panel{background:#fffefa;border:1px solid var(--border);border-radius:18px;padding:19px;box-shadow:var(--shadow);min-width:0}
@@ -30,6 +34,11 @@ svg{display:block;width:100%;height:100%;overflow:visible}
 .leaf{cursor:pointer;transform-box:fill-box;transform-origin:center;transition:opacity .3s,transform .2s,filter .2s;outline:none}
 .leaf:hover,.leaf:focus{filter:drop-shadow(0 0 4px #c6a452);transform:scale(1.12)}
 .leaf.selected{stroke:#9b752d!important;stroke-width:3!important;filter:drop-shadow(0 0 4px #c6a452)}
+.water-drop{fill:#58b5df;stroke:#fff;stroke-width:.7;opacity:0}
+#treeSvg.watering .water-drop{animation:water-fall 1.2s ease-in var(--delay,0s) both}
+#treeSvg.watering #trunk,#treeSvg.watering #dynamicBranches,#treeSvg.watering #leaves{animation:tree-water-glow 1.6s ease}
+@keyframes water-fall{0%{transform:translateY(-18px);opacity:0}18%{opacity:1}75%{opacity:.8}100%{transform:translateY(75px);opacity:0}}
+@keyframes tree-water-glow{0%,100%{filter:none}50%{filter:drop-shadow(0 0 5px #66b994)}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 12px}
 .stat{border:1px solid var(--border);background:var(--green-100);border-radius:12px;padding:10px 11px}
 .stat span{display:block;color:var(--muted);font-size:.74rem}
@@ -65,49 +74,56 @@ button.small{font-size:.8rem;padding:7px 10px}
 ol{padding-left:25px;margin:8px 0 0}li{padding:3px 0}
 footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px}
 @media(max-width:760px){main{grid-template-columns:1fr;margin-top:14px;padding:0 11px;gap:12px}.tree-panel{grid-row:auto}.panel{padding:15px;border-radius:15px}.tree-wrap{max-width:410px}.header-inner{align-items:flex-start}.brand-mark{width:44px;height:44px;border-radius:12px;font-size:24px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:.95rem}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#treeSvg.watering .water-drop,#treeSvg.watering #trunk,#treeSvg.watering #dynamicBranches,#treeSvg.watering #leaves{animation:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="header-inner">
     <div class="brand-mark" aria-hidden="true">🌿</div>
-    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>A curriculum-aligned learning space for Theme 1: School Life, culture, places and communication.</p></div>
+    <div><p class="eyebrow">Grade 9 · English · B1.1</p><h1>Living English Tree</h1><p>Add words to grow your tree. Complete quizzes to water it.</p><a class="start-link" href="#practice">Start a quiz</a></div>
   </div>
 </header>
 <main>
   <section class="panel tree-panel">
-    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Select any leaf to revisit the word or sentence behind it.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
+    <div class="panel-head"><div><h2>Your learning tree</h2><p class="kicker">Tap a leaf to revisit its word or sentence.</p></div><span class="quiz-tag">YOUR PROGRESS</span></div>
     <div class="tree-wrap">
       <svg id="treeSvg" viewBox="0 0 360 360" role="img" aria-label="Interactive learning tree. Select a leaf to view its vocabulary entry.">
         <ellipse cx="180" cy="326" rx="112" ry="13" fill="#e3eadc"/>
         <path id="trunk" class="trunk" d="M180 322 C170 276 190 236 180 194 C174 166 148 151 125 126 M180 255 C209 224 231 204 247 168 M180 218 C148 199 125 186 104 160 M180 197 C201 173 208 149 211 121"/>
         <g id="dynamicBranches"></g><g id="leaves"></g>
+        <g class="water-drops" aria-hidden="true" pointer-events="none">
+          <circle class="water-drop" cx="88" cy="60" r="3" style="--delay:0s"/>
+          <circle class="water-drop" cx="120" cy="48" r="3" style="--delay:.18s"/>
+          <circle class="water-drop" cx="153" cy="65" r="3" style="--delay:.08s"/>
+          <circle class="water-drop" cx="183" cy="42" r="3" style="--delay:.25s"/>
+          <circle class="water-drop" cx="214" cy="59" r="3" style="--delay:.12s"/>
+          <circle class="water-drop" cx="246" cy="49" r="3" style="--delay:.3s"/>
+          <circle class="water-drop" cx="273" cy="67" r="3" style="--delay:.16s"/>
+        </g>
       </svg>
     </div>
     <div class="stats">
-      <div class="stat"><span>Accepted entries</span><strong id="count">0</strong></div>
+      <div class="stat"><span>Entries added</span><strong id="count">0</strong></div>
       <div class="stat"><span>Tree health</span><strong id="health">100%</strong></div>
       <div class="stat"><span>Learning streak</span><strong id="streak">0</strong></div>
     </div>
     <div class="progress-track" aria-label="Tree health"><div class="progress-bar" id="healthBar"></div></div>
-    <p class="hint" id="treeMessage" aria-live="polite">Your tree is ready. Add your first meaningful entry.</p>
-    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">Your saved entries appear as leaves. Tap one to inspect it.</span></div>
+    <p class="hint" id="treeMessage" aria-live="polite">Your tree is ready. Try a quiz or add a word!</p>
+    <p class="hint">Without quizzes, leaves and branches weaken over time. Complete the weekly quiz to water them.</p>
+    <p class="hint" id="saveStatus" aria-live="polite">Saving progress on this device…</p>
+    <button id="retrySync" class="secondary small" hidden>Retry saving online</button>
+    <div id="syncConflict" class="leaf-detail" hidden>
+      <strong>Two copies need your attention</strong>
+      <p>Your device and online copies changed separately. Choose which one to keep, or combine progress when available.</p>
+      <div class="row"><button id="keepLocal" class="secondary">Keep this device</button><button id="keepOnline" class="secondary">Use online copy</button><button id="combineProgress" class="secondary">Combine progress</button></div>
+    </div>
+    <div id="leafDetail" class="leaf-detail" aria-live="polite"><strong>Leaf explorer</strong><span class="hint">New words and sentences grow leaves here.</span></div>
     <h3>Recent entries</h3><div class="entries" id="entries"></div>
-    <button class="secondary full" id="reset">Reset this profile's progress</button>
   </section>
 
-  <section class="panel">
-    <div class="panel-head"><div><h2>Add a word or sentence</h2><p class="kicker">Entries are checked for genuine Theme 1 relevance.</p></div></div>
-    <label for="unit">Curriculum theme</label><select id="unit"><option value="school-life">Theme 1 · School Life</option></select>
-    <label for="entry">English entry</label><textarea id="entry" maxlength="180" placeholder="For example: I can speak Turkish and English."></textarea>
-    <p class="hint">Use vocabulary, phrases or sentences about countries, nationalities, languages, capitals, landmarks, activities and celebrations. Do not enter personal information.</p>
-    <button id="submit" class="full">Check entry & grow a leaf</button>
-    <div id="result" class="result" aria-live="polite"></div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-head"><div><h2>Weekly curriculum quiz</h2><p class="kicker">A larger question bank with a fresh five-question attempt.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
+  <section class="panel" id="practice">
+    <div class="panel-head"><div><h2>Weekly quiz</h2><p class="kicker">Choose an answer for each of five questions. Get four right to water your tree.</p></div><span class="quiz-tag">4 / 5 TO WATER</span></div>
     <p id="quizProgress">Question 1 of 5</p>
     <p id="quizQuestion">Preparing your quiz…</p>
     <div id="quizOptions"></div>
@@ -117,25 +133,30 @@ footer{text-align:center;color:var(--muted);font-size:.79rem;padding:0 16px 28px
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>Your cross-device profile</h2><p class="kicker">No account or password required. Your Profile ID is your private key.</p></div></div>
-    <p class="hint">This device receives its own profile automatically. Enter your Profile ID on another device to restore and continue the same tree.</p>
-    <label for="nickname">Display nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
-    <label>Your Profile ID</label><div class="profile-id" id="profileId" aria-live="polite">Creating profile…</div>
-    <div class="row" style="margin-top:8px"><button id="copyProfile" class="secondary" style="flex:1">Copy ID</button><button id="newProfile" class="ghost small">New profile</button></div>
-    <label for="importProfileId">Restore a profile on this device</label><input id="importProfileId" autocomplete="off" spellcheck="false" placeholder="Paste a Profile ID">
-    <button id="importProfile" class="full">Load profile from ID</button>
-    <div id="profileResult" class="result" aria-live="polite"></div>
-    <p class="hint">Keep the ID private: anyone who knows it can access and update that profile. A nickname is public on the leaderboard; the Profile ID is not.</p>
+    <div class="panel-head"><div><h2>Add a word or sentence</h2><p class="kicker">Entries are checked for genuine Theme 1 relevance.</p></div></div>
+    <label for="entry">English entry</label><textarea id="entry" maxlength="180" placeholder="For example: I can speak Turkish and English."></textarea>
+    <p class="hint">Try a word or sentence about countries, languages, places or celebrations. Leave out personal details.</p>
+    <button id="submit" class="full">Check entry & grow a leaf</button>
+    <div id="result" class="result" aria-live="polite"></div>
   </section>
 
   <section class="panel">
-    <div class="panel-head"><div><h2>Community leaderboard</h2><p class="kicker">Shared scores refresh automatically.</p></div><button class="secondary small" id="refreshLeaderboard">Refresh</button></div>
-    <p class="hint">Each profile has its own score. Use a nickname, not your real name or personal details.</p>
-    <ol id="leaderboardList"><li>Loading scores…</li></ol>
-    <div id="leaderboardResult" class="result" aria-live="polite"></div>
+    <details>
+      <summary>Share or restore progress</summary>
+      <p class="hint">Copy your code to use this tree on another device. Anyone with the code can open the profile.</p>
+      <p class="hint">Your progress and practice dates may also be saved online.</p>
+      <label>Your sharing code</label><div class="profile-id" id="profileId" aria-live="polite">Creating profile…</div>
+      <div class="row" style="margin-top:8px"><button id="copyProfile" class="secondary" style="flex:1">Copy code</button><button id="newProfile" class="ghost small">New profile</button></div>
+      <label for="importProfileId">Enter a sharing code</label><input id="importProfileId" autocomplete="off" spellcheck="false" placeholder="Paste your code">
+      <button id="importProfile" class="full">Load progress</button>
+      <div id="profileResult" class="result" aria-live="polite"></div>
+      <label for="nickname">Profile nickname</label><input id="nickname" maxlength="20" autocomplete="nickname" placeholder="e.g. GreenOwl7">
+      <button class="secondary full" id="reset">Reset this profile’s progress</button>
+    </details>
   </section>
+
 </main>
-<footer>Learning prototype · MEB Türkiye Yüzyılı Maarif Modeli · Grade 9 B1.1 Theme 1 · Progress is linked to your private Profile ID.</footer>
+<footer>Grade 9 · School Life practice · Keep your sharing code private.</footer>
 
 <script>
 'use strict';
@@ -158,21 +179,165 @@ function makeProfileId(){
   return [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 function makeNickname(){ return 'Tree' + Math.random().toString(36).slice(2,8).toUpperCase(); }
-function emptyState(){ return {accepted:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
+// LEARNING-DAYS-START
+const MAX_STREAK_DAYS = 90;
+
+function dateParts(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return [year, month, day];
+}
+
+function isDateKey(value) {
+  return Boolean(dateParts(value));
+}
+
+function shiftDay(day, amount) {
+  const parts = dateParts(day);
+  if (!parts || !Number.isInteger(amount)) return '';
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + amount));
+  return String(date.getUTCFullYear()).padStart(4, '0') + '-' +
+    String(date.getUTCMonth() + 1).padStart(2, '0') + '-' +
+    String(date.getUTCDate()).padStart(2, '0');
+}
+
+function normalizeDays(days) {
+  return [...new Set((Array.isArray(days) ? days : []).filter(isDateKey))].sort().slice(-MAX_STREAK_DAYS);
+}
+
+function recordDay(days, today) {
+  return normalizeDays(isDateKey(today) ? [...normalizeDays(days), today] : days);
+}
+
+function streakFromDays(days, today) {
+  if (!isDateKey(today)) return 0;
+  const recorded = new Set(normalizeDays(days));
+  let cursor = recorded.has(today) ? today : shiftDay(today, -1);
+  let count = 0;
+  while (recorded.has(cursor) && count < MAX_STREAK_DAYS) {
+    count++;
+    cursor = shiftDay(cursor, -1);
+  }
+  return count;
+}
+// LEARNING-DAYS-END
+
+// ENTRY-NORMALIZATION-START
+function normalizeLearningEntry(value) {
+  if (typeof value !== 'string') return '';
+  return value.normalize('NFKC')
+    .toLocaleLowerCase('en-US')
+    .replace(/ı/g, 'i')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[’‘]/g, "'")
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(a|an|the)\s+/i, '');
+}
+// ENTRY-NORMALIZATION-END
+
+// LEARNING-SYNC-START
+function learningSnapshot(value) {
+  const state = value && typeof value === 'object' ? value : {};
+  const q = state.quiz && typeof state.quiz === 'object' ? state.quiz : {};
+  const quiz = {
+    week: typeof q.week === 'string' ? q.week : '',
+    questions: Array.isArray(q.questions) ? q.questions.slice(0, 5) : [],
+    index: Number.isInteger(q.index) ? q.index : 0,
+    correct: Number.isFinite(q.correct) ? q.correct : 0,
+    answered: q.answered === true,
+    finished: q.finished === true,
+    selected: Number.isInteger(q.selected) ? q.selected : null
+  };
+  if (q.unrecorded === true) quiz.unrecorded = true;
+  return {
+    accepted: Array.isArray(state.accepted) ? [...state.accepted] : [],
+    streakDays: normalizeDays(state.streakDays),
+    health: Number.isFinite(state.health) ? state.health : 100,
+    lastWateredWeek: typeof state.lastWateredWeek === 'string' ? state.lastWateredWeek : '',
+    lastDecayWeek: typeof state.lastDecayWeek === 'string' ? state.lastDecayWeek : '',
+    resetMarker: typeof state.resetMarker === 'string' ? state.resetMarker : '',
+    quiz
+  };
+}
+
+function sameLearningProgress(a, b) {
+  return JSON.stringify(learningSnapshot(a)) === JSON.stringify(learningSnapshot(b));
+}
+
+function mergeLearningProgress(base, local, remote) {
+  const l = learningSnapshot(local), r = learningSnapshot(remote);
+  if (sameLearningProgress(l, r)) return { state: r };
+  if (!base) return { conflict: true };
+  const b = learningSnapshot(base);
+  if (sameLearningProgress(l, b)) return { state: r };
+  if (sameLearningProgress(r, b)) return { state: l };
+  if (l.resetMarker !== r.resetMarker) return { conflict: true };
+
+  const accepted = [], seen = new Set();
+  for (const entry of [...r.accepted, ...l.accepted]) {
+    const key = entry.toLocaleLowerCase('en-US');
+    if (!seen.has(key)) { seen.add(key); accepted.push(entry); }
+  }
+  if (accepted.length > 1000) return { conflict: true };
+
+  const laterDecay = l.lastDecayWeek > r.lastDecayWeek ? l : r;
+  const health = l.lastDecayWeek === r.lastDecayWeek ? Math.max(l.health, r.health) : laterDecay.health;
+  const rank = q => (q.finished ? 100 : 0) + q.index * 3 + (q.answered ? 1 : 0);
+  const quiz = l.quiz.week !== r.quiz.week
+    ? (l.quiz.week > r.quiz.week ? l.quiz : r.quiz)
+    : (rank(l.quiz) > rank(r.quiz) ? l.quiz : r.quiz);
+  return { state: {
+    accepted,
+    streakDays: normalizeDays([...l.streakDays, ...r.streakDays]),
+    health,
+    lastWateredWeek: l.lastWateredWeek > r.lastWateredWeek ? l.lastWateredWeek : r.lastWateredWeek,
+    lastDecayWeek: laterDecay.lastDecayWeek,
+    resetMarker: l.resetMarker,
+    quiz: { ...quiz, questions: [...quiz.questions] }
+  } };
+}
+
+function mergeProfileNickname(base, local, remote) {
+  if (local === remote) return { value: remote };
+  if (base == null) return { conflict: true };
+  if (local === base) return { value: remote };
+  if (remote === base) return { value: local };
+  return { conflict: true };
+}
+// LEARNING-SYNC-END
+function todayKey(){
+  const now=new Date();
+  return String(now.getFullYear()).padStart(4,'0')+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+}
+function emptyState(){ return {accepted:[],streakDays:[],health:100,lastWateredWeek:'',lastDecayWeek:weekKey(),resetMarker:'',reviews:{},quiz:{week:'',questions:[],index:0,correct:0,answered:false,finished:false}}; }
 let profileId = '';
 let nickname = '';
 let state = emptyState();
 let syncTimer = null;
 let isSyncing = false;
 let pendingSync = false;
+let lastLocalSaveOk = false;
+let displayedWeek = weekKey();
+let profileLoading = true;
+let syncRevision = null;
+let syncBase = null;
+let syncBaseNickname = null;
+let syncConflict = null;
 
 function sanitizeState(value){
   const clean = emptyState();
   if (!value || typeof value !== 'object') return clean;
   clean.accepted = Array.isArray(value.accepted) ? value.accepted.filter(x=>typeof x==='string' && x.length<=180).slice(0,1000) : [];
+  clean.streakDays = normalizeDays(value.streakDays);
   clean.health = Number.isFinite(Number(value.health)) ? Math.max(0,Math.min(100,Number(value.health))) : 100;
   clean.lastWateredWeek = typeof value.lastWateredWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastWateredWeek) ? value.lastWateredWeek : '';
   clean.lastDecayWeek = typeof value.lastDecayWeek==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value.lastDecayWeek) ? value.lastDecayWeek : weekKey();
+  clean.resetMarker = typeof value.resetMarker==='string' ? value.resetMarker.slice(0,80) : '';
   clean.reviews = value.reviews && typeof value.reviews==='object' && !Array.isArray(value.reviews) ? value.reviews : {};
   for (const k of Object.keys(clean.reviews).slice(0,Math.max(0,Object.keys(clean.reviews).length-50))) delete clean.reviews[k];
   if (value.quiz && typeof value.quiz==='object') {
@@ -185,104 +350,209 @@ function sanitizeState(value){
   return clean;
 }
 function saveLocal(){
-  try { localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state})); } catch {}
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({profileId,nickname,state,sync:{revision:syncRevision,base:syncBase,nickname:syncBaseNickname}}));
+    lastLocalSaveOk=true;
+    $('saveStatus').textContent=syncConflict?'Your device and online copies need a choice. Your device copy is kept.':'Progress saved on this device.';
+  } catch {
+    lastLocalSaveOk=false;
+    $('saveStatus').textContent='This device could not save progress. Keep this page open.';
+  }
 }
 function applyWeeklyDecay(){
   const now=weekKey(), weeks=weeksBetween(state.lastDecayWeek,now);
   if(weeks>0){state.health=Math.max(0,state.health-12*weeks);state.lastDecayWeek=now;}
 }
-async function apiProfile(method='GET'){
-  if(method==='GET'){
-    const res=await fetch('/api/profile?id='+encodeURIComponent(profileId),{cache:'no-store'});
-    const data=await res.json();
-    if(!res.ok) throw new Error(data.error||'Could not load this profile.');
-    return data.profile;
-  }
-  const res=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({id:profileId,nickname,state})});
+function refreshLearningWeek(){
+  const now=weekKey();
+  if(now===displayedWeek)return false;
+  displayedWeek=now;
+  applyWeeklyDecay();
+  setupQuiz(false);
+  renderTree();
+  scheduleSync();
+  return true;
+}
+async function apiProfile(method='GET', payload=null){
+  const res=method==='GET'
+    ? await fetch('/api/profile?id='+encodeURIComponent(payload?.id||profileId),{cache:'no-store'})
+    : await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(payload)});
   const data=await res.json();
-  if(!res.ok) throw new Error(data.error||'Could not save this profile.');
+  if(!res.ok){const error=new Error(data.error||'Could not save or load this profile.');error.status=res.status;throw error;}
   return data.profile;
+}
+function checkRemoteProfile(remote){
+  if(!remote || !Number.isSafeInteger(remote.revision) || remote.revision<0 || !remote.state || typeof remote.nickname!=='string'){
+    throw new Error('The online profile format is not ready. Your device copy was kept.');
+  }
+}
+function showSyncConflict(remote){
+  syncConflict=remote;
+  $('syncConflict').hidden=false;
+  const local=learningSnapshot(state), online=learningSnapshot(remote.state);
+  $('combineProgress').hidden=local.resetMarker!==online.resetMarker || !!mergeLearningProgress({},local,online).conflict;
+  $('saveStatus').textContent='Your device and online copies need a choice. Your device copy is kept.';
+  $('retrySync').hidden=true;
+}
+function reconcileRemote(remote){
+  checkRemoteProfile(remote);
+  const merged=mergeLearningProgress(syncBase,state,remote.state);
+  const name=mergeProfileNickname(syncBaseNickname,nickname,remote.nickname);
+  if(merged.conflict||name.conflict){showSyncConflict(remote);return false;}
+  state=sanitizeState({...merged.state,reviews:state.reviews});
+  nickname=name.value;
+  syncRevision=remote.revision;
+  syncBase=learningSnapshot(remote.state);
+  syncBaseNickname=remote.nickname;
+  return true;
 }
 function scheduleSync(){
   saveLocal();
-  if(!profileId) return;
+  if(!profileId||profileLoading||syncConflict)return;
+  if(syncBase && sameLearningProgress(state,syncBase) && nickname===syncBaseNickname)return;
   pendingSync=true;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(syncProfile,650);
 }
 async function syncProfile(){
+  if(!profileId||profileLoading||syncConflict)return;
   if(isSyncing){pendingSync=true;return;}
-  if(!profileId)return;
   isSyncing=true;pendingSync=false;
+  const payload={id:profileId,nickname,state:JSON.parse(JSON.stringify(state)),revision:syncRevision};
   try{
-    await apiProfile('POST');
-    $('profileResult').className='result show good';
-    $('profileResult').textContent='Profile synced. Your latest progress is saved online.';
-  }catch(e){
-    $('profileResult').className='result show bad';
-    $('profileResult').textContent='Progress is saved on this device. Online sync failed: '+e.message;
+    const remote=await apiProfile('POST',payload);
+    checkRemoteProfile(remote);
+    syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;
+    pendingSync=!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname;
+    saveLocal();
+    $('saveStatus').textContent=pendingSync?'Saving your latest progress…':'Progress saved online.';
+    $('retrySync').hidden=true;
+  }catch(error){
+    if(error.status===409){
+      try{
+        const remote=await apiProfile('GET');
+        if(reconcileRemote(remote)){
+          applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();pendingSync=true;
+        }else pendingSync=false;
+      }catch{
+        pendingSync=false;
+        $('saveStatus').textContent='Could not reconcile the online copy. Your device copy is kept.';
+        $('retrySync').hidden=false;
+      }
+    }else{
+      $('saveStatus').textContent=lastLocalSaveOk?'Online saving failed. Your progress is on this device.':'Online saving failed. Keep this page open.';
+      $('retrySync').hidden=false;
+    }
   }finally{
     isSyncing=false;
-    if(pendingSync) syncTimer=setTimeout(syncProfile,500);
+    if(pendingSync&&!syncConflict)syncTimer=setTimeout(syncProfile,500);
   }
+}
+async function refreshOnlineProfile(){
+  if(!profileId||profileLoading||isSyncing||syncConflict)return;
+  isSyncing=true;pendingSync=false;
+  try{
+    const remote=await apiProfile('GET');checkRemoteProfile(remote);
+    if(remote.revision!==syncRevision && reconcileRemote(remote)){
+      applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();
+      pendingSync=!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname;
+      saveLocal();
+      if(!pendingSync)$('saveStatus').textContent='Progress updated from online.';
+    }
+    if(!syncConflict && (!syncBase||!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname))pendingSync=true;
+  }catch{/* The local copy remains available while offline. */}
+  finally{
+    isSyncing=false;
+    if(pendingSync&&!syncConflict)syncTimer=setTimeout(syncProfile,500);
+  }
+}
+function refreshLearningSession(){
+  refreshLearningWeek();
+  void refreshOnlineProfile();
 }
 function setProfileLabel(){ $('profileId').textContent=profileId || 'Profile ID unavailable'; $('nickname').value=nickname; }
 function setMessage(text,kind='good'){const el=$('profileResult');el.className='result show '+kind;el.textContent=text;}
+function canSwitchProfile(){
+  if(profileLoading||isSyncing||syncConflict||!syncBase||!sameLearningProgress(state,syncBase)||nickname!==syncBaseNickname){
+    setMessage('Save or resolve this profile’s progress before switching profiles.','bad');return false;
+  }
+  return true;
+}
 async function createNewProfile(){
-  profileId=makeProfileId();nickname=makeNickname();state=emptyState();
-  setProfileLabel();renderTree();setupQuiz(true);saveLocal();
-  try{await apiProfile('POST');setMessage('New profile created and saved online. Keep your Profile ID private.');}
-  catch(e){setMessage('Profile created on this device, but online sync failed: '+e.message,'bad');}
-  loadLeaderboard();
+  if(!canSwitchProfile())return;
+  profileLoading=true;clearTimeout(syncTimer);pendingSync=false;
+  try{
+    profileId=makeProfileId();nickname=makeNickname();state=emptyState();
+    syncRevision=null;syncBase=null;syncBaseNickname=null;syncConflict=null;
+    setProfileLabel();renderTree();setupQuiz(true);saveLocal();
+  }finally{profileLoading=false;}
+  await syncProfile();
 }
 async function loadProfile(id){
   const normalized=String(id||'').trim();
-  if(!/^[a-f0-9-]{32,36}$/i.test(normalized)) throw new Error('That does not look like a valid Profile ID.');
-  const oldId=profileId;
-  profileId=normalized;
+  if(!/^[a-f0-9-]{32,36}$/i.test(normalized))throw new Error('That does not look like a valid Profile ID.');
+  if(!canSwitchProfile())throw new Error('Save or resolve your current profile first.');
+  profileLoading=true;clearTimeout(syncTimer);pendingSync=false;
   try{
-    const remote=await apiProfile('GET');
-    nickname=typeof remote.nickname==='string' && remote.nickname ? remote.nickname : makeNickname();
-    state=sanitizeState(remote.state);
-    applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(false);saveLocal();loadLeaderboard();
-    setMessage('Profile loaded. This device is now connected to that Profile ID.');
-  }catch(e){profileId=oldId;throw e;}
+    const remote=await apiProfile('GET',{id:normalized});checkRemoteProfile(remote);
+    profileId=normalized;nickname=remote.nickname;state=sanitizeState(remote.state);
+    syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;syncConflict=null;
+    applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();saveLocal();
+    setMessage('Profile loaded on this device.');
+  }finally{profileLoading=false;scheduleSync();}
 }
 async function initializeProfile(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
-    if(saved && typeof saved.profileId==='string' && /^[a-f0-9-]{32,36}$/i.test(saved.profileId)){
-      profileId=saved.profileId;
-      nickname=typeof saved.nickname==='string' && saved.nickname ? saved.nickname : makeNickname();
-      state=sanitizeState(saved.state);
-      applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(false);
-      try{
-        const remote=await apiProfile('GET');
-        // Prefer server copy on reload so another device's latest progress appears.
-        nickname=remote.nickname||nickname;state=sanitizeState(remote.state);applyWeeklyDecay();
-        setProfileLabel();renderTree();setupQuiz(false);saveLocal();
-      }catch{ await apiProfile('POST').catch(()=>{}); }
-      return;
+  let saved=null,legacy=null;
+  try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');}catch{}
+  const hasProfile=saved && typeof saved.profileId==='string' && /^[a-f0-9-]{32,36}$/i.test(saved.profileId);
+  if(hasProfile){
+    profileId=saved.profileId;
+    nickname=typeof saved.nickname==='string'&&saved.nickname?saved.nickname:makeNickname();
+    state=sanitizeState(saved.state);
+    if(saved.sync && Number.isSafeInteger(saved.sync.revision) && saved.sync.revision>=0 && saved.sync.base){
+      syncRevision=saved.sync.revision;syncBase=learningSnapshot(saved.sync.base);
+      syncBaseNickname=typeof saved.sync.nickname==='string'?saved.sync.nickname:null;
     }
-    // One-time migration from the previous local-only prototype.
-    const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
-    profileId=makeProfileId();nickname=makeNickname();
-    if(legacy && typeof legacy==='object') state=sanitizeState(legacy);
-    applyWeeklyDecay();setProfileLabel();renderTree();setupQuiz(true);saveLocal();
-    await apiProfile('POST').catch(()=>{});
-  }catch{
-    profileId=makeProfileId();nickname=makeNickname();state=emptyState();
-    setProfileLabel();renderTree();setupQuiz(true);saveLocal();
-    await apiProfile('POST').catch(()=>{});
+  }else{
+    try{legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');}catch{}
+    profileId=makeProfileId();nickname=makeNickname();state=legacy?sanitizeState(legacy):emptyState();
   }
+  setProfileLabel();renderTree();
+  if(hasProfile){
+    try{const remote=await apiProfile('GET');reconcileRemote(remote);}
+    catch{/* Keep the device copy until the online service is available. */}
+  }
+  applyWeeklyDecay();setupQuiz(false);renderTree();
+  profileLoading=false;
+  if(!syncConflict)scheduleSync();
 }
+function resolveSyncConflict(choice){
+  if(!syncConflict)return;
+  const remote=syncConflict;
+  const message=choice==='online'?'Use the online copy? Unsynced changes on this device will be replaced.':choice==='combine'?'Combine progress from both copies and use the online nickname?':'Keep this device? Its progress will replace the online copy.';
+  if(!confirm(message))return;
+  if(choice==='combine'){
+    const local=learningSnapshot(state), online=learningSnapshot(remote.state);
+    if(local.resetMarker!==online.resetMarker)return;
+    const merged=mergeLearningProgress({},local,online);
+    if(merged.conflict)return;
+    state=sanitizeState({...merged.state,reviews:state.reviews});nickname=remote.nickname;
+  }
+  syncRevision=remote.revision;syncBase=learningSnapshot(remote.state);syncBaseNickname=remote.nickname;
+  if(choice==='online'){state=sanitizeState(remote.state);nickname=remote.nickname;}
+  syncConflict=null;$('syncConflict').hidden=true;
+  applyWeeklyDecay();setProfileLabel();setupQuiz(false);renderTree();scheduleSync();
+}
+$('keepLocal').onclick=()=>resolveSyncConflict('local');
+$('keepOnline').onclick=()=>resolveSyncConflict('online');
+$('combineProgress').onclick=()=>resolveSyncConflict('combine');
 $('nickname').addEventListener('change',()=>{
   const value=$('nickname').value.trim();
   if(!/^[a-zA-Z0-9 _-]{2,20}$/.test(value)){
     setMessage('Use 2–20 letters, numbers, spaces, underscores or hyphens. Do not use your real name.','bad');
     $('nickname').value=nickname;return;
   }
-  nickname=value;scheduleSync();loadLeaderboard();
+  nickname=value;scheduleSync();
 });
 $('copyProfile').onclick=async()=>{
   try{await navigator.clipboard.writeText(profileId);setMessage('Profile ID copied. Keep it private.');}
@@ -296,7 +566,7 @@ $('importProfile').onclick=async()=>{
   const id=$('importProfileId').value.trim();
   $('importProfile').disabled=true;
   try{await loadProfile(id);$('importProfileId').value='';}
-  catch(e){setMessage(e.message,'bad');}
+  catch(e){setMessage('Could not load that progress. Check the code and try again.','bad');}
   finally{$('importProfile').disabled=false;}
 };
 
@@ -310,7 +580,7 @@ function svgEl(tag,attrs={}){const el=document.createElementNS(NS,tag);for(const
 function renderTree(){
   $('count').textContent=state.accepted.length;
   $('health').textContent=Math.round(state.health)+'%';
-  $('streak').textContent=state.accepted.length;
+  $('streak').textContent=streakFromDays(state.streakDays,todayKey());
   $('healthBar').style.width=state.health+'%';
   $('healthBar').style.background=state.health<30?'#a84e42':state.health<60?'#b48a38':'var(--green-700)';
   $('trunk').style.opacity=String(.28+.72*state.health/100);
@@ -359,20 +629,20 @@ function showLeaf(index,group){
 }
 const quizBank=[
 {q:'What is the capital of Türkiye?',o:['Ankara','İstanbul','İzmir','Antalya'],a:0,why:'Ankara is the capital city of Türkiye.'},
-{q:'Which nationality describes a person from Japan?',o:['Japanese','Japanish','Japanian','Japan'],a:0,why:'Japanese is the nationality adjective and demonym.'},
+{q:'A student from Japan says, “I’m ___.” Which word fits?',o:['Japanese','Korean','Thai','Chinese'],a:0,why:'Japanese describes a person from Japan.'},
 {q:'Which sentence correctly asks about ability?',o:['What languages can you speak?','What languages you can speak?','What languages do you can speak?','What languages are you can speak?'],a:0,why:'Use can + subject + base verb in this question.'},
 {q:'Complete: “They ___ from Canada.”',o:['are','is','am','be'],a:0,why:'They takes the verb form are.'},
 {q:'Which language is mainly spoken in Brazil?',o:['Portuguese','Spanish','French','Italian'],a:0,why:'Portuguese is the main language of Brazil.'},
 {q:'Which place is a famous landmark in İstanbul?',o:['Dolmabahçe Palace','Mount Fuji','Colosseum of Rome','Taj Mahal'],a:0,why:'Dolmabahçe Palace is a landmark in İstanbul.'},
 {q:'Complete: “I ___ speak Turkish and English.”',o:['can','am','is','does'],a:0,why:'Can expresses ability and is followed by a base verb.'},
 {q:'Which date is Republic Day in Türkiye?',o:['29 October','23 April','19 May','30 August'],a:0,why:'Republic Day is celebrated on 29 October.'},
-{q:'Which nationality is associated with Germany?',o:['German','Germanyan','Germish','Germanian'],a:0,why:'German is the standard nationality adjective.'},
+{q:'A student from Germany says, “I’m ___.” Which word fits?',o:['German','Dutch','Greek','Italian'],a:0,why:'German describes a person from Germany.'},
 {q:'Complete: “Where ___ you from?”',o:['are','is','am','be'],a:0,why:'The correct question is “Where are you from?”'},
 {q:'Which activity means visiting interesting places as a tourist?',o:['Sightseeing','Timetabling','Homework','Gardening'],a:0,why:'Sightseeing means visiting notable places.'},
 {q:'Which is the capital of France?',o:['Paris','Lyon','Marseille','Nice'],a:0,why:'Paris is the capital city of France.'},
 {q:'Choose the correct sentence.',o:['She can speak Korean.','She can speaks Korean.','She cans speak Korean.','She is can speak Korean.'],a:0,why:'Can is followed by the base form speak.'},
 {q:'Which celebration is on 23 April in Türkiye?',o:["National Sovereignty and Children's Day",'Victory Day','Republic Day','Democracy and National Unity Day'],a:0,why:'23 April is National Sovereignty and Children’s Day.'},
-{q:'Which adjective describes someone from Italy?',o:['Italian','Italyan','Italish','Italyish'],a:0,why:'Italian is the correct nationality adjective.'},
+{q:'Complete: “My friend is from Italy. He is ___.”',o:['Italian','French','Spanish','Greek'],a:0,why:'Italian is the nationality adjective for Italy.'},
 {q:'What is the capital of the United Kingdom?',o:['London','Manchester','Edinburgh','Cardiff'],a:0,why:'London is the capital of the United Kingdom.'},
 {q:'Which sentence introduces a person’s country of origin?',o:["I'm from Türkiye.",'I can sightseeing.','The capital are Ankara.','I from Turkish.'],a:0,why:'“I’m from…” tells where someone comes from.'},
 {q:'Which place is a famous tourist attraction in India?',o:['Taj Mahal','Galata Bridge','Eiffel Tower','Sydney Opera House'],a:0,why:'The Taj Mahal is a landmark in India.'},
@@ -381,7 +651,7 @@ const quizBank=[
 {q:'Which language is widely spoken in Mexico?',o:['Spanish','Japanese','Hindi','Norwegian'],a:0,why:'Spanish is the main language spoken in Mexico.'},
 {q:'Which sentence is grammatically correct?',o:['Can they speak English?','Do they can speak English?','Can they speaks English?','Are they can speak English?'],a:0,why:'Questions with can begin with can + subject.'},
 {q:'Which day is Victory Day in Türkiye?',o:['30 August','29 October','23 April','19 May'],a:0,why:'Victory Day is observed on 30 August.'},
-{q:'What is the nationality adjective for Canada?',o:['Canadian','Canadish','Canadan','Canadese'],a:0,why:'Canadian describes a person or thing from Canada.'},
+{q:'A student from Canada is ___.',o:['Canadian','Australian','Irish','Polish'],a:0,why:'Canadian describes a person from Canada.'},
 {q:'Which sentence correctly describes a place?',o:['The tower is famous for its view.','The tower are famous for its view.','The tower can famous for its view.','The tower famous is for its view.'],a:0,why:'A singular subject takes “is” in this sentence.'},
 {q:'Which city is the capital of Australia?',o:['Canberra','Sydney','Melbourne','Perth'],a:0,why:'Canberra is Australia’s capital, not Sydney.'},
 {q:'Which phrase is a natural way to ask about nationality?',o:['What is your nationality?','What nationality you are?','How nationality are you?','Where nationality you from?'],a:0,why:'“What is your nationality?” is the standard question.'},
@@ -390,7 +660,7 @@ const quizBank=[
 {q:'Which date is Commemoration of Atatürk, Youth and Sports Day?',o:['19 May','30 August','29 October','23 April'],a:0,why:'The day is commemorated on 19 May.'},
 {q:'Complete: “We ___ students.”',o:['are','is','am','be'],a:0,why:'We takes the verb form are.'},
 {q:'What does “native language” mean?',o:['A language learned from early childhood','A country’s capital city','A famous historical building','A tourist activity'],a:0,why:'A native language is learned naturally from early childhood.'},
-{q:'Which nationality describes a person from Spain?',o:['Spanish','Spainish','Spanian','Spanic'],a:0,why:'Spanish is the standard nationality adjective.'},
+{q:'A student from Spain is ___.',o:['Spanish','Portuguese','French','Italian'],a:0,why:'Spanish describes a person from Spain.'},
 {q:'Which activity fits a visit to the Bosphorus?',o:['Taking a boat trip','Climbing Mount Everest','Visiting the Taj Mahal','Skiing in the desert'],a:0,why:'Boat trips are a common activity on the Bosphorus.'},
 {q:'Complete: “Where is she from?” “___ from South Africa.”',o:["She's",'She are','She am','She be'],a:0,why:'“She’s” means “she is” and fits the reply.'},
 {q:'Which is a correct ability statement?',o:['I can speak Japanese.','I can to speak Japanese.','I can speaking Japanese.','I am can speak Japanese.'],a:0,why:'Use can + base verb without “to”.'},
@@ -404,10 +674,41 @@ function shuffle(items){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
   return a;
 }
+// QUIZ-ORDER-START
+// Deterministic option order: depends only on (quiz week, question text), so it is
+// identical on every device, survives reloads, and is never stored in the profile.
+function hashString(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;}
+function seededRandom(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function optionOrder(week,questionText,count){
+  const rand=seededRandom(hashString(week+'|'+questionText));
+  const order=Array.from({length:count},(_,i)=>i);
+  for(let i=count-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  return order; // order[displayPosition] = original option index
+}
+function quizOptionOrder(qs,q){return optionOrder(qs.week||weekKey(),q.q,q.o.length);}
+// QUIZ-ORDER-END
+function validQuizState(qs){
+  return qs && typeof qs==='object' && qs.week===weekKey() &&
+    Array.isArray(qs.questions) && qs.questions.length===5 &&
+    new Set(qs.questions).size===5 &&
+    qs.questions.every(i=>Number.isInteger(i)&&i>=0&&i<quizBank.length) &&
+    Number.isInteger(qs.index) && qs.index>=0 && qs.index<=4;
+}
 function setupQuiz(forceNew=false){
   const week=weekKey();
-  if(forceNew || state.quiz.week!==week || !Array.isArray(state.quiz.questions) || state.quiz.questions.length!==5){
-    state.quiz={week,questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false};
+  if(forceNew || !validQuizState(state.quiz)){
+    state.quiz={week,questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false,selected:null};
+  }else{
+    const qs=state.quiz;
+    const selectionValid=Number.isInteger(qs.selected)&&qs.selected>=0&&qs.selected<4;
+    qs.correct=Number.isInteger(qs.correct)?Math.max(0,Math.min(5,qs.correct)):0;
+    if(!qs.finished && (qs.unrecorded===true || (qs.answered===true&&!selectionValid))){
+      qs.answered=false;qs.correct=Math.min(qs.correct,qs.index);qs.selected=null;qs.unrecorded=true;
+    }else{
+      qs.answered=qs.answered===true&&selectionValid;
+      qs.selected=qs.answered?qs.selected:null;
+      delete qs.unrecorded;
+    }
   }
   if(state.lastWateredWeek===week){
     $('wateringStatus').textContent='Your tree has already been watered this week. A new watering attempt unlocks next week.';
@@ -418,49 +719,92 @@ function renderQuiz(){
   const qstate=state.quiz;
   if(qstate.finished){finishQuizDisplay();return;}
   const q=quizBank[qstate.questions[qstate.index]];
-  $('quizProgress').textContent=`Question ${qstate.index+1} of 5 · ${qstate.correct} correct so far`;
+  $('quizProgress').textContent='Question '+(qstate.index+1)+' of 5 · '+qstate.correct+' correct so far';
   $('quizQuestion').textContent=q.q;
   const wrap=$('quizOptions');wrap.replaceChildren();
-  q.o.forEach((option,i)=>{
-    const b=document.createElement('button');b.className='quiz-option';b.textContent=String.fromCharCode(65+i)+'. '+option;b.type='button';
-    b.onclick=()=>answerQuiz(i,b);wrap.appendChild(b);
+  const order=quizOptionOrder(qstate,q),correctPosition=order.indexOf(q.a);
+  order.forEach((originalIndex,i)=>{
+    const option=q.o[originalIndex];
+    const b=document.createElement('button');b.className='quiz-option';
+    b.textContent=String.fromCharCode(65+i)+'. '+option;b.type='button';
+    if(qstate.answered){
+      b.disabled=true;
+      if(i===correctPosition){
+        b.classList.add('correct');
+        b.setAttribute('aria-label',(i===qstate.selected?'Your answer, correct: ':'Correct answer: ')+option);
+        b.textContent+=i===qstate.selected?' (your answer, correct)':' (correct answer)';
+      }
+      if(i===qstate.selected&&i!==correctPosition){
+        b.classList.add('wrong');b.setAttribute('aria-label','Your incorrect answer: '+option);
+        b.textContent+=' (your answer)';
+      }
+    }else{
+      b.onclick=()=>answerQuiz(i,b);
+      if(qstate.unrecorded&&i===correctPosition){b.classList.add('correct');b.setAttribute('aria-label','Correct answer: '+option);}
+    }
+    wrap.appendChild(b);
   });
-  $('quizResult').className='result';$('quizResult').textContent='';
-  $('quizNext').hidden=false;$('quizNext').disabled=true;$('quizNext').textContent=qstate.index===4?'Finish quiz':'Next question';
+  $('quizResult').className='result';
+  $('quizResult').textContent='';
+  if(qstate.answered){
+    const correct=qstate.selected===correctPosition;
+    $('quizResult').className='result show '+(correct?'good':'bad');
+    $('quizResult').textContent=(correct?'Correct. ':'Not quite. Your answer: '+q.o[order[qstate.selected]]+'. Correct answer: '+q.o[q.a]+'. ')+q.why;
+  }else if(qstate.unrecorded){
+    $('quizResult').className='result show good';
+    $('quizResult').textContent='Your previous answer was not recorded. Correct answer: '+q.o[q.a]+'. You can continue or answer again.';
+  }
+  $('quizNext').hidden=false;$('quizNext').disabled=!qstate.answered&&!qstate.unrecorded;
+  $('quizNext').textContent=qstate.index===4?'See results':'Next question';
   $('quizRetry').hidden=true;scheduleSync();
 }
 function answerQuiz(selected,button){
+  if(refreshLearningWeek())return;
   const qs=state.quiz;if(qs.answered || qs.finished)return;
-  const q=quizBank[qs.questions[qs.index]];qs.answered=true;
-  const buttons=[...$('quizOptions').querySelectorAll('button')];
-  buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('correct');else if(i===selected)b.classList.add('wrong');});
-  const correct=selected===q.a;if(correct)qs.correct++;
-  $('quizResult').className='result show '+(correct?'good':'bad');
-  $('quizResult').textContent=(correct?'Correct. ':'Not quite. ')+q.why;
-  $('quizProgress').textContent=`Question ${qs.index+1} of 5 · ${qs.correct} correct so far`;
-  $('quizNext').disabled=false;
-  if(qs.index===4)$('quizNext').textContent='See results';
-  scheduleSync();
+  const q=quizBank[qs.questions[qs.index]];
+  const correctPosition=quizOptionOrder(qs,q).indexOf(q.a);
+  qs.answered=true;qs.selected=selected;delete qs.unrecorded;
+  if(selected===correctPosition)qs.correct++;
+  state.streakDays=recordDay(state.streakDays,todayKey());
+  $('streak').textContent=streakFromDays(state.streakDays,todayKey());
+  renderQuiz();
+  $('quizNext').focus();
 }
-function finishQuizDisplay(){
+let waterAnimationTimer;
+function waterTree(){
+  const tree=$('treeSvg');
+  tree.classList.add('watering');
+  clearTimeout(waterAnimationTimer);
+  waterAnimationTimer=setTimeout(()=>tree.classList.remove('watering'),1800);
+}
+function finishQuizDisplay(animate=false){
   const week=weekKey(),won=state.quiz.correct>=4;
-  if(won && state.lastWateredWeek!==week){state.health=Math.min(100,state.health+25);state.lastWateredWeek=week;state.lastDecayWeek=week;}
+  const watered=won&&state.lastWateredWeek!==week;
+  if(watered){
+    state.health=Math.min(100,state.health+25);
+    state.lastWateredWeek=week;state.lastDecayWeek=week;
+  }
   $('quizProgress').textContent=`Quiz complete · ${state.quiz.correct}/5 correct`;
-  $('quizQuestion').textContent=won?'Your learning tree has been watered.':'Good practice. Review the explanations and try another set.';
+  $('quizQuestion').textContent=won?'Your weekly quiz is complete.':'Good practice. Review the explanations and try another set.';
   $('quizOptions').replaceChildren();$('quizNext').hidden=true;$('quizRetry').hidden=false;
   $('quizResult').className='result show '+(won?'good':'bad');
-  $('quizResult').textContent=won?(state.lastWateredWeek===week?'Well done! You reached the 4/5 target. Your tree health has been restored for this week.':'You have already used this week’s watering reward.'):`You scored ${state.quiz.correct}/5. You need at least 4 correct answers to water the tree.`;
-  $('wateringStatus').textContent=state.lastWateredWeek===week?'Watering completed for this week.':"Try another five-question set. The weekly watering reward is available until you earn it.";
+  $('quizResult').textContent=won?(watered?'Well done! Your tree has been watered.':'Well done! You have already watered your tree this week.'):`You scored ${state.quiz.correct}/5. You need at least 4 correct answers to water the tree.`;
+  $('wateringStatus').textContent=state.lastWateredWeek===week?'Watering completed for this week.':'Try another five-question set. The weekly watering reward is available until you earn it.';
   renderTree();scheduleSync();
+  if(watered&&animate)waterTree();
 }
+$('retrySync').onclick=()=>syncProfile();
 $('quizNext').onclick=()=>{
-  if(!state.quiz.answered)return;
-  if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay();return;}
-  state.quiz.index++;state.quiz.answered=false;renderQuiz();
+  if(refreshLearningWeek())return;
+  if(!state.quiz.answered&&!state.quiz.unrecorded)return;
+  delete state.quiz.unrecorded;
+  if(state.quiz.index===4){state.quiz.finished=true;finishQuizDisplay(true);return;}
+  state.quiz.index++;state.quiz.answered=false;state.quiz.selected=null;renderQuiz();
 };
 $('quizRetry').onclick=()=>{
+  if(refreshLearningWeek())return;
   if(state.lastWateredWeek===weekKey()){setMessage('Your tree has already been watered this week.','good');return;}
-  state.quiz={week:weekKey(),questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false};
+  state.quiz={week:weekKey(),questions:shuffle(quizBank.map((_,i)=>i)).slice(0,5),index:0,correct:0,answered:false,finished:false,selected:null};
   renderQuiz();scheduleSync();
 };
 
@@ -468,7 +812,9 @@ $('submit').onclick=async()=>{
   const value=$('entry').value.trim(),button=$('submit'),result=$('result');
   if(!value){result.className='result show bad';result.textContent='Write a word, phrase or sentence first.';return;}
   if(value.length>180){result.className='result show bad';result.textContent='Keep each entry to 180 characters or fewer.';return;}
-  if(state.accepted.some(x=>x.toLocaleLowerCase('en-US')===value.toLocaleLowerCase('en-US'))){result.className='result show bad';result.textContent='That entry is already on your tree. Try a new one.';return;}
+  const entryKey=normalizeLearningEntry(value);
+  if(!entryKey){result.className='result show bad';result.textContent='Enter a meaningful word, phrase or sentence.';return;}
+  if(state.accepted.some(x=>normalizeLearningEntry(x)===entryKey)){result.className='result show bad';result.textContent='That entry is already on your tree. Try a new one.';return;}
   button.disabled=true;button.textContent='Checking entry…';result.className='result show';result.textContent='Checking curriculum relevance…';
   try{
     const key=value.toLocaleLowerCase('en-US');let data=state.reviews[key];
@@ -480,38 +826,24 @@ $('submit').onclick=async()=>{
     }
     result.className='result show '+(data.accept?'good':'bad');
     result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
-    if(data.accept){state.accepted.push(value);state.health=Math.min(100,state.health+2);$('entry').value='';renderTree();scheduleSync();loadLeaderboard();}
-  }catch(e){result.className='result show bad';result.textContent='The checker could not complete the request. '+e.message+' Please try again.';}
+    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());$('entry').value='';renderTree();scheduleSync();}
+  }catch(e){result.className='result show bad';result.textContent='Could not check this entry right now. Your text is still here. Try again.';}
   finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
 };
 $('reset').onclick=async()=>{
   if(!confirm('Reset this profile’s tree progress? This change will sync to every device using the same Profile ID.'))return;
-  state=emptyState();renderTree();setupQuiz(true);scheduleSync();
+  state=emptyState();state.resetMarker=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  renderTree();setupQuiz(true);scheduleSync();
   $('result').className='result';$('quizResult').className='result';
 };
-async function loadLeaderboard(){
-  const list=$('leaderboardList');
-  try{
-    const res=await fetch('/api/leaderboard',{cache:'no-store'}),data=await res.json();
-    if(!res.ok)throw new Error(data.error||'Leaderboard unavailable');
-    list.replaceChildren();
-    if(!data.entries?.length){const li=document.createElement('li');li.textContent='No scores yet. Grow a leaf to join the board.';list.appendChild(li);return;}
-    data.entries.forEach(entry=>{
-      const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=entry.nickname;
-      const score=document.createTextNode(' · '+entry.score+' leaves');li.append(strong,score);list.appendChild(li);
-    });
-    $('leaderboardResult').className='result';
-  }catch(e){$('leaderboardResult').className='result show bad';$('leaderboardResult').textContent='Could not refresh the leaderboard. '+e.message;}
-}
-$('refreshLeaderboard').onclick=loadLeaderboard;
-window.addEventListener('online',()=>{syncProfile();loadLeaderboard();});
+window.addEventListener('online',()=>{syncProfile();});
 window.addEventListener('pagehide',()=>{saveLocal();});
 (async()=>{
   await initializeProfile();
+  refreshLearningWeek();
   renderTree();
-  loadLeaderboard();
-  // Refresh shared scores in the background, without requiring a button press.
-  setInterval(loadLeaderboard,10000);
+  window.addEventListener('focus',refreshLearningSession);
+  setInterval(refreshLearningSession,60000);
 })();
 </script>
 </body>

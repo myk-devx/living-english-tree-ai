@@ -4,9 +4,27 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/worker.js && node tests/worker.test.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs"
+    "preview:local": "node --disable-warning=ExperimentalWarning scripts/preview-local.mjs",
+    "check": "node tests/worker.test.js && npm run test:functional",
+    "test:quiz-order": "node tests/quiz-option-order.test.mjs",
+    "test:quiz-restore": "node tests/quiz-restore.test.mjs",
+    "test:learning-days": "node tests/learning-days.test.mjs",
+    "test:save-status": "node tests/save-status.test.mjs",
+    "test:quiz-watering": "node tests/quiz-watering.test.mjs",
+    "test:ai-live": "node tests/live-ai.test.mjs",
+    "test:curriculum": "node tests/curriculum-relevance.test.mjs",
+    "test:database": "node --disable-warning=ExperimentalWarning tests/profile-schema.test.mjs",
+    "test:sync": "node --disable-warning=ExperimentalWarning tests/profile-sync.test.mjs && node --disable-warning=ExperimentalWarning tests/sync-ui.test.mjs",
+    "test:entries": "node tests/learning-entries.test.mjs",
+    "test:preview": "node tests/preview-local.test.mjs",
+    "test:wrangler-local": "node tests/wrangler-local.test.mjs",
+    "test:functional": "node --check src/worker.js && node tests/ui-syntax-check.mjs && node tests/ui-runtime-smoke.mjs && npm run test:quiz-order && npm run test:quiz-restore && npm run test:learning-days && npm run test:quiz-watering && npm run test:save-status && npm run test:curriculum && npm run test:entries && npm run test:database && npm run test:sync && npm run test:preview",
+    "build": "node --check src/worker.js && wrangler deploy --dry-run --outdir .build"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "4.176.2"
+  },
+  "engines": {
+    "node": ">=22.19.0"
   }
 }

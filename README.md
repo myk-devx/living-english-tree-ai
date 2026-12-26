@@ -1,52 +1,43 @@
 # Living English Tree AI
 
-A mobile-friendly web-app prototype for Grade 9 English Unit 1: School Life. The public website, AI checker, and shared leaderboard are designed to run in Cloudflare. Visitors only need a browser. They do not need an app download, API key, or your computer to be online.
+A Grade 9 English practice project about School Life. Add relevant words, terms, phrases or sentences to grow leaves and branches. Quizzes water and strengthen the growth already on the tree. Quizzes never add leaves or branches.
 
-## Included features
+The practice material follows the [Türkiye Yüzyılı Maarif Modeli Grade 9 B1.1 Theme 1](https://tymm.meb.gov.tr/ingilizce-dersi/unite/533) topics of countries, nationalities, languages, capitals, attractions, activities and celebrations. This independent project is not an official Ministry of National Education product. A selection of official examples is recognised directly. Other entries are checked for relevance with AI using reference examples and supplementary vocabulary. The reference examples are not the complete official vocabulary list.
 
-- AI relevance check for words, phrases, terms, and sentences.
-- Compact feedback: a relevance percentage and an explanation capped at 8 words.
-- Accepted entries add leaves and visible branches.
-- Tree health drops by 15 points per elapsed calendar week when the user next opens the site.
-- One short watering quiz each week; a correct answer restores 25 health points.
-- Shared top-10 leaderboard stored in Cloudflare D1.
-- Mobile-friendly layout and safe DOM text rendering.
-- Server-side Cloudflare Workers AI calls. No AI key is exposed in the browser.
+## Using the app
 
-## Resource-saving choices
+- Add an English entry and tap a leaf to review it.
+- Answer five quiz questions. Getting at least four right waters the tree once per week and restores 25 health points, up to 100. Health falls by 12 points per elapsed calendar week without watering.
+- The learning streak counts consecutive practice days. Progress is saved on the device and can also be saved online.
+- Compatible changes from two devices can be combined. Conflicting resets or nickname changes ask you to choose a copy. Offline progress stays on the device until it can be saved.
+- Use **Share or restore progress** to copy a private code or load another profile. Anyone with the code can open that profile. Avoid personal details in nicknames and entries.
+- The leaderboard is paused for this release. Rankings and score submissions are unavailable. Existing stored scores are left in place.
 
-- Uses Cloudflare's small `@cf/ibm-granite/granite-4.0-h-micro` model rather than the older model ID that was in the previous prototype.
-- Sends only the entry text, with a 180-character limit.
-- Caps AI generation at 90 tokens and asks for an explanation of no more than 8 words.
-- Caches identical AI reviews at the Cloudflare edge for up to 24 hours using a one-way hash of the entry. The cache key does not contain the submitted text. Edge cache availability is best-effort, so uncached requests still work normally.
-- Keeps the latest 50 reviews in each browser so repeating a rejected entry does not call the AI again on that device.
-- Caches leaderboard reads for 30 seconds and clears the current edge cache after a score is published.
-- Uses one small D1 query to load the top 10 leaderboard entries when the leaderboard cache misses.
+## Project files
 
-Cloudflare's available models, quotas, and prices can change. Check the current Workers AI model page and usage dashboard before making the site public. The cache reduces repeat work but cannot prevent all abuse of a public endpoint.
+- `public/index.html` contains the browser interface.
+- `src/worker.js` contains the Cloudflare Worker. The other files in `src/` contain learning and synchronization helpers.
+- `schema.sql` defines a fresh database. The additive migrations in `migrations/` support older databases with the matching starting schema.
+- `wrangler.jsonc` contains the existing Worker configuration. The two test configurations are for isolated local testing.
+- `tests/` contains the automated checks. See `RELEASE-READINESS.md` before considering a release.
 
-## What is and isn't shared
+## Local checks
 
-The leaderboard is shared through D1. Each student's tree entries, health, quiz status, and recent review cache are stored in that student's own browser. Switching devices or clearing browser data does not transfer that tree. This is a prototype, not an authenticated student-account system.
+Install Node.js 22.19 or later, then run `npm ci` in the project folder. Run `npm run check` for the automated functional suite and `npm run build` for a local Wrangler build preview. The build uses `--dry-run` and does not deploy.
 
-The anonymous leaderboard is not cheat-proof: a visitor can submit a made-up score or use another person's nickname. Do not use it for official competition results until authentication and server-verified scoring are added. Use nicknames only, never real names, emails, school IDs, or other personal information.
+Run `npm run preview:local` to try an in-memory preview. Its AI is simulated and accepts reviewed entries. Its data disappears when the preview stops. Press Ctrl+C to stop it.
 
-## Tests
+For a local Cloudflare Worker and D1 check, use the dummy database only.
 
-Run `npm run check` with Node.js installed. The checks cover Worker syntax, simulated AI accept/reject responses, short-review limits, request validation, edge-cache reuse, leaderboard operations, page-script syntax, tree growth, quiz watering, and weekly decay.
+```sh
+npx wrangler d1 execute local-test-only --local --config wrangler.local-test.jsonc --file schema.sql --persist-to .local-test-state
+npx wrangler dev --local --config wrangler.local-test.jsonc --persist-to .local-test-state --ip 127.0.0.1 --port 8787
+```
 
-**These are local automated tests with simulated AI and database bindings. They do not prove the live Cloudflare model, D1 database, or public deployment works.** Those must be checked after deployment.
+With that server running, use another terminal for `npm run test:wrangler-local -- http://127.0.0.1:8787`. This writes fictional data to the local database. The configuration has no AI binding. Stop the server with Ctrl+C.
 
-## Deploy to Cloudflare (first time, with a parent or teacher)
+### Optional live AI check
 
-1. Create a GitHub repository and upload the *contents* of this folder, preserving `public/`, `src/`, `tests/`, `schema.sql`, `wrangler.jsonc`, and `package.json`. Do not upload passwords, API keys, or account tokens.
-2. In Cloudflare, create a D1 database named `living-english-tree-leaderboard` and copy its database ID.
-3. In `wrangler.jsonc`, replace `REPLACE_WITH_YOUR_D1_DATABASE_ID` with the actual database ID. It identifies the database and is not a password.
-4. Open the new D1 database's SQL console and run the complete contents of `schema.sql`.
-5. In Workers & Pages, connect the GitHub repository or use Cloudflare's current Git deployment flow. Use `npm install` for dependencies and `npx wrangler deploy` as the deploy command, with the repository root as the project root.
-6. Confirm the Worker uses the `AI`, `DB`, and `ASSETS` bindings from `wrangler.jsonc`. The configured AI model is `@cf/ibm-granite/granite-4.0-h-micro`.
-7. Open the public `*.workers.dev` URL. Then open `<your-url>/api/health`; all four fields should be `true`.
-8. Test a relevant entry such as `Our science class starts at nine.` and an unrelated entry. Then publish a nickname score and check the same leaderboard from a second device/browser.
-9. Only share the URL after those real-world checks pass.
+This sends two fictional examples to Cloudflare Workers AI and may incur usage charges. It requires an authorized Cloudflare account. It uses a local Worker with no database binding and does not deploy the app.
 
-A successful `/api/health` response only confirms that bindings exist. It does not prove that AI inference or every feature works. If a billing or plan-upgrade screen appears, pause and ask a parent/guardian before continuing.
+After signing in with `npx wrangler login`, start `npx wrangler dev --config wrangler.live-ai-test.jsonc --ip 127.0.0.1 --port 49368`. In another terminal run `npm run test:ai-live -- http://127.0.0.1:49368`. Stop the server with Ctrl+C.
