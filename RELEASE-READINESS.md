@@ -34,4 +34,4 @@ Before any production migration, obtain separate explicit approval and identify 
 
 ## Before release
 
-Confirm the GitHub Actions checks and hosted preview/deployment result. Review Cloudflare's production branch and automatic deployment settings before merging anything. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures. Any production deployment or migration needs separate approval.
+Confirm the GitHub Actions checks and hosted Preview result. Verify the preview URL loads, static assets and AI entry checks work, and document that profile cloud sync is unavailable until a separate Preview D1 database is configured. Review Cloudflare's production branch and automatic deployment settings before merging anything. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures. Any production deployment or migration needs separate approval.
