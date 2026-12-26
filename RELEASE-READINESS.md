@@ -14,8 +14,15 @@ The Worker uses the profile schema's positional SQL parameters in the same order
 - `npm run build` checks the Worker and runs a Wrangler dry run locally. No deployment occurs.
 - The local Wrangler and D1 smoke test exercises the Worker against a dummy local database. A browser smoke check also covered adding an entry and watering the tree.
 - The optional AI-only test uses a real Cloudflare AI binding from a local Worker, without a database. Its result is separate from the simulated tests.
-- The previous hosted Cloudflare build was reported as failed. Its detailed log was unavailable during preparation. The local dry run passes, but the next hosted build still needs confirmation.
+- A GitHub Actions workflow now runs `npm ci`, `npm run check` and `npm run build` on pushes and pull requests. A green workflow is required evidence before merge; this commit does not itself prove the workflow has passed.
+- The hosted Cloudflare build was reported as failing at `npx wrangler preview` because the Wrangler configuration has no `previews` block. This is distinct from the local dry-run build. The current production D1 binding must not be copied into preview configuration automatically.
 - Production configuration, live production behavior and production data were not tested or changed.
+
+## Hosted Cloudflare preview blocker
+
+The reported hosted error requests preview bindings for `DB` and `AI`. To resolve it safely, first create or identify a **separate, non-production Cloudflare D1 database** for preview and confirm that the preview environment is permitted to use Workers AI. Then configure the Wrangler `previews` block using the actual preview database ID and AI binding required by the current Cloudflare build setup. Do not use the production database ID, guess an ID, or put a placeholder into a deployable configuration. Verify that preview profile reads and writes are isolated before using it.
+
+If a preview deployment is not needed, review the Cloudflare Workers Builds configuration and choose the intended build/deploy flow instead of running `wrangler preview` as an ordinary production deploy command. Do not change the command to a production deploy until the target branch, bindings, migrations, and automatic deployment behavior have been reviewed. This repository commit cannot create Cloudflare resources or change dashboard settings.
 
 ## Database precautions
 
@@ -27,4 +34,4 @@ Before any production migration, obtain separate explicit approval and identify 
 
 ## Before release
 
-Confirm the hosted build result and its logs if it fails. Review Cloudflare's production branch and automatic deployment settings before merging anything. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures. Any production deployment or migration needs separate approval.
+Confirm the GitHub Actions checks and hosted preview/deployment result. Review Cloudflare's production branch and automatic deployment settings before merging anything. Review the privacy notice and retention of profile data with the supervising teacher. Keep real student information out of test fixtures. Any production deployment or migration needs separate approval.
