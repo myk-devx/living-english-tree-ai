@@ -46,6 +46,21 @@ try {
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { ok: true, aiConfigured: true, leaderboardConfigured: false, assetsConfigured: true, profilesConfigured: true });
 
+  const noProfileSchemaHealth = await worker.fetch(request('/api/health'), {
+    AI, ASSETS,
+    DB: { prepare() { return { async first() { throw new Error('no such column: revision'); } }; } }
+  });
+  assert.deepEqual(await noProfileSchemaHealth.json(), {
+    ok: true, aiConfigured: true, leaderboardConfigured: false,
+    assetsConfigured: true, profilesConfigured: false
+  }, 'Health must not report profile sync ready when its schema is missing');
+
+  const noDatabaseHealth = await worker.fetch(request('/api/health'), { AI, ASSETS });
+  assert.deepEqual(await noDatabaseHealth.json(), {
+    ok: true, aiConfigured: true, leaderboardConfigured: false,
+    assetsConfigured: true, profilesConfigured: false
+  }, 'Health must report profile sync unavailable without a D1 binding');
+
   const good = await worker.fetch(request('/api/check', 'POST', { text: 'Our science class starts at nine.' }), env);
   assert.equal(good.status, 200);
   assert.equal((await good.json()).accept, true);
