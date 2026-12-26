@@ -3,9 +3,9 @@
   "name": "living-english-tree-ai",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-05",
-"observability": {
-  "enabled": true
-},
+  "observability": {
+    "enabled": true
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -18,5 +18,8 @@
       "database_name": "living-english-tree-leaderboard",
       "database_id": "cd18aedc-cfa9-498f-8a34-d44c458996e1"
     }
-  ]
+  ],
+  "previews": {
+    "ai": { "binding": "AI" }
+  }
 }
