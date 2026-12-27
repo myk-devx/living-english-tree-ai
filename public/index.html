@@ -821,12 +821,27 @@ $('submit').onclick=async()=>{
     if(!data){
       const res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({text:value})});
       data=await res.json();if(!res.ok)throw new Error(data.error||'AI service temporarily unavailable.');
-      state.reviews[key]={score:data.score,accept:data.accept,explanation:data.explanation};
+      state.reviews[key]={score:data.score,accept:data.accept,explanation:data.explanation,correctedText:data.correctedText,typoFixed:data.typoFixed};
       const keys=Object.keys(state.reviews);while(keys.length>50)delete state.reviews[keys.shift()];
     }
     result.className='result show '+(data.accept?'good':'bad');
     result.textContent=`${data.accept?'Accepted':'Not accepted'} · ${data.score}% relevance · ${data.explanation||'Curriculum relevance checked.'}`;
-    if(data.accept){state.accepted.push(value);state.streakDays=recordDay(state.streakDays,todayKey());$('entry').value='';renderTree();scheduleSync();}
+    if(data.accept){
+      const acceptedEntry=data.correctedText||value;
+      const acceptedKey=normalizeLearningEntry(acceptedEntry);
+      if(state.accepted.some(x=>normalizeLearningEntry(x)===acceptedKey)){
+        result.textContent=data.typoFixed
+          ? `Typo fixed to “${acceptedEntry}”, but that entry is already on your tree.`
+          : 'That entry is already on your tree.';
+        result.className='result show good';
+      }else{
+        state.accepted.push(acceptedEntry);
+        state.streakDays=recordDay(state.streakDays,todayKey());
+        $('entry').value='';
+        renderTree();
+        scheduleSync();
+      }
+    }
   }catch(e){result.className='result show bad';result.textContent='Could not check this entry right now. Your text is still here. Try again.';}
   finally{button.disabled=false;button.textContent='Check entry & grow a leaf';}
 };
