@@ -43,7 +43,22 @@ for (const city of ['Prague', 'Kiev', 'Kyiv', 'Copenhagen', 'Bucharest', 'Moscow
   assert.equal(cityResult.body.accept, true, city);
   assert.equal(cityResult.body.score, 100, city);
 }
-assert.equal(calls, 0, 'Known supplementary city names must bypass the model');
+assert.equal(calls, 0, 'Known supplementary vocabulary must bypass the model');
+
+// Clear, unambiguous typos should be corrected before AI evaluation.
+for (const [misspelling, expected] of [
+  ['Copenhagn', 'Copenhagen'],
+  ['historcal ruins', 'historical ruins'],
+  ['fascinatng', 'fascinating'],
+  ['Bucharestt', 'Bucharest']
+]) {
+  const corrected = await check(misspelling);
+  assert.equal(corrected.status, 200, misspelling);
+  assert.equal(corrected.body.accept, true, misspelling);
+  assert.equal(corrected.body.typoFixed, true, misspelling);
+  assert.equal(corrected.body.correctedText, expected, misspelling);
+}
+assert.equal(calls, 0, 'Clear curriculum typos should not require an AI call');
 
 const phrase = await check('Our class can take a boat ride on the Bosphorus.');
 assert.equal(phrase.status, 200);
