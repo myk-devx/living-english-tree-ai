@@ -818,10 +818,11 @@ $('submit').onclick=async()=>{
   button.disabled=true;button.textContent='Checking entry…';result.className='result show';result.textContent='Checking curriculum relevance…';
   try{
     const key=value.toLocaleLowerCase('en-US');let data=state.reviews[key];
-    if(!data){
+    // Refresh older cached verdicts once so previously rejected typos can be corrected.
+    if(!data||typeof data.typoFixed!=='boolean'){
       const res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({text:value})});
       data=await res.json();if(!res.ok)throw new Error(data.error||'AI service temporarily unavailable.');
-      state.reviews[key]={score:data.score,accept:data.accept,explanation:data.explanation,correctedText:data.correctedText,typoFixed:data.typoFixed};
+      state.reviews[key]={score:data.score,accept:data.accept,explanation:data.explanation,correctedText:data.correctedText||null,typoFixed:data.typoFixed===true};
       const keys=Object.keys(state.reviews);while(keys.length>50)delete state.reviews[keys.shift()];
     }
     result.className='result show '+(data.accept?'good':'bad');
